@@ -1881,7 +1881,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "46b3be477b49a921388bca404b0ac488"
+      "checksum": "3e28a11362d98534288b5fe26cfed54b"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
@@ -1931,6 +1931,21 @@
     "data/master_daily.rds": {
       "checksum": "aab2224b625729a32920a0615843623e"
     },
+    "data/ncar_cell_outline.csv": {
+      "checksum": "9d2d8d93165226c23530e0e74f171b9b"
+    },
+    "data/ncar_grid_provenance.csv": {
+      "checksum": "91cf1354e4a2be9fc178c3acfbf7702a"
+    },
+    "data/ncar_pm25.csv": {
+      "checksum": "5a0377f487ab731defefb376d33c1145"
+    },
+    "data/ncar_sources.csv": {
+      "checksum": "c4542cd3f494257b8409ae5adeb604e4"
+    },
+    "data/ncar_station_cells.csv": {
+      "checksum": "1778334a0765ef10f1723ae0246d2c2f"
+    },
     "data/pm.csv": {
       "checksum": "dff7df1c1251fa8a7431af97ef79c697"
     },
@@ -1953,7 +1968,7 @@
       "checksum": "26736e4c77211d1ad334ec111378f61c"
     },
     "R/analysis.R": {
-      "checksum": "1f29bc4aa1fc6738fbbe6ec12cff0186"
+      "checksum": "b3b775548810e1f65c90333c8b02145c"
     },
     "R/cdphe.R": {
       "checksum": "321c0bded0c76343b562bf79ce13156e"
@@ -1967,8 +1982,11 @@
     "R/master.R": {
       "checksum": "50e152d0ffc08c5a74c9bdb896c6450b"
     },
+    "R/model_comparison.R": {
+      "checksum": "0b38b048f81f49ca9f69132ddd9f2e40"
+    },
     "R/models.R": {
-      "checksum": "7f80037b759129afad2a058293965041"
+      "checksum": "814d989b7f4a7e782fff9180c4164cf9"
     },
     "R/unusual.R": {
       "checksum": "0020c41f9b4ad397bb630cf1441979c8"

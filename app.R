@@ -25,6 +25,7 @@ source("R/fenceline.R",local=TRUE)
 source("R/master.R",local=TRUE)
 source("R/unusual.R",local=TRUE)
 source("R/models.R",local=TRUE)
+source("R/model_comparison.R",local=TRUE)
 ui <- fluidPage(
  title = "Denver Air Quality Observatory | Priyanka",
  tags$head(tags$style(HTML("
@@ -69,7 +70,7 @@ ui <- fluidPage(
  tabPanel("Facility",card(h3("Suncor • January 2026"),p("H-25 stack SO₂ mass in pounds per hour-long interval, as recorded. The source time zone and interval convention are unverified; this view preserves the source clock labels. These values cannot establish neighborhood concentrations or permit violations."),
  plotOutput("facility",height="265px"),h3("Largest hourly masses"),tableOutput("peaks"),
  h3("CEMS inventory across both exports"),p("The file names reflect February delivery of January data. Only H-25 hourly SO₂ is plotted."),tableOutput("inventory"))),
- correlation_ui, fence_ui, mobile_ui, stationary_ui, catalog_ui, models_ui,
+ correlation_ui, model_ui, fence_ui, mobile_ui, stationary_ui, catalog_ui, models_ui,
  tabPanel("Smoke & events",card(h3("Exceptional-event register"),
  p("Selected Denver-area ozone events from the EPA letter dated July 11, 2018. Status is as of that letter, not a current exhaustive inventory. NREL received concurrence for September 2 and 4, 2017. Other listed monitor-days were not reviewed because they lacked regulatory significance at that time."),
  tableOutput("exceptional_events"),tags$a(href=exceptional_events$source_url[1],"Read the EPA decision letter"),
@@ -82,7 +83,7 @@ ui <- fluidPage(
  tags$a(href="https://github.com/pdez90/Denver_aq_portal", "Source code and reproducible pipeline"),
  selectInput("dataset","Table",download_tables),
  downloadButton("export","Download CSV"),h3("Source records"),
- p("The sources, cdphe_sources and fenceline_sources tables contain original URLs and SHA-256 checksums. CDPHE mobile, stationary, fenceline, master-map and analytical views have their own filtered CSV downloads. Historical exports may be revised."),
+ p("The sources, cdphe_sources, fenceline_sources and ncar_sources tables contain source URLs and SHA-256 checksums. NCAR checksums identify downloaded subsets, not the full upstream files. CDPHE mobile, stationary, fenceline, master-map and analytical views have their own CSV downloads. Ground vs model also provides the paired observations and model values. Historical exports may be revised."),
  tags$ul(lapply(seq_len(nrow(src)),function(i) tags$li(tags$a(href=src$url[i],src$file[i])))),
  p("Love My Air screening excludes offline, maintenance, stale, faulted, negative or missing AQI and updates outside the preceding three hours at capture. The three-hour window is a prototype choice. CCND missing or nonnumeric readings are omitted. H-25 retains Good records without substitution. The dashboard issues no health alerts.")))
  ))
@@ -92,6 +93,7 @@ server <- function(input,output,session){
  register_fenceline(input,output,session)
  register_master(input,output,session)
  register_unusual(input,output,session)
+ register_model_comparison(input,output,session)
  observeEvent(input$ccnd_map_marker_click, {
   selected <- input$ccnd_map_marker_click$id
   if(selected %in% sites) updateSelectInput(session,"site",selected=selected)

@@ -71,3 +71,34 @@ flag_unusual <- function(data, start, end, baseline_days=30L, minimum_hours=168L
  list(observations=observations,coverage=do.call(rbind,coverage),events=events,
       baseline_start=start-baseline_days,baseline_end=start-1)
 }
+
+pair_ground_model <- function(observed, model, mapping, station, start, end, daily=FALSE) {
+ stopifnot(station %in% names(observed),station %in% mapping$station)
+ cell<-mapping$cell_id[match(station,mapping$station)]
+ o<-data.frame(valid_utc=format(as.POSIXct(observed$local_time,tz="America/Denver"),"%Y-%m-%d %H:%M:%S",tz="UTC"),
+   local_time=observed$local_time,observed=observed[[station]])
+ m<-model[model$cell_id==cell,setdiff(names(model),"local_time"),drop=FALSE]
+ stopifnot(!anyDuplicated(o$valid_utc),!anyDuplicated(m$valid_utc))
+ d<-merge(o,m,by="valid_utc",sort=TRUE)
+ d<-d[substr(d$local_time,1,10)>=as.character(start)&substr(d$local_time,1,10)<=as.character(end),]
+ d<-d[is.finite(d$observed)&is.finite(d$model_pm25),]
+ d$residual<-d$observed-d$model_pm25
+ d$paired_hours<-rep(1L,nrow(d))
+ if(daily && nrow(d)) {
+  groups<-split(d,substr(d$local_time,1,10))
+  d<-do.call(rbind,lapply(groups,function(x){
+   if(nrow(x)<18L)return(NULL)
+   data.frame(date=substr(x$local_time[1],1,10),observed=mean(x$observed),model_pm25=mean(x$model_pm25),residual=mean(x$residual),
+     paired_hours=nrow(x),minimum_lead_hours=min(x$lead_hours),maximum_lead_hours=max(x$lead_hours),cell_id=x$cell_id[1])
+  }))
+  if(is.null(d))d<-data.frame(date=character(),observed=numeric(),model_pm25=numeric(),residual=numeric(),paired_hours=integer(),minimum_lead_hours=numeric(),maximum_lead_hours=numeric(),cell_id=character())
+ }
+ d
+}
+model_metrics<-function(d,minimum=24L){
+ n<-nrow(d)
+ data.frame(pairs=n,mean_observed=if(n)mean(d$observed) else NA_real_,mean_modeled=if(n)mean(d$model_pm25) else NA_real_,
+   bias_model_minus_observed=if(n)mean(d$model_pm25-d$observed) else NA_real_,
+   MAE=if(n)mean(abs(d$residual)) else NA_real_,RMSE=if(n)sqrt(mean(d$residual^2)) else NA_real_,
+   Pearson=safe_correlation(d$observed,d$model_pm25,minimum=minimum),Spearman=safe_correlation(d$observed,d$model_pm25,"spearman",minimum))
+}
