@@ -2007,7 +2007,7 @@
       "checksum": "321c0bded0c76343b562bf79ce13156e"
     },
     "R/compare.R": {
-      "checksum": "60030d7571e5e7b10a330661c8cd788e"
+      "checksum": "9fdaf8b9393ef014c20589ab67890527"
     },
     "R/correlation.R": {
       "checksum": "6b6fb094ea6f499c7f6a8c7aedc456b2"
@@ -2016,7 +2016,7 @@
       "checksum": "67c73665bbf5454807b5ace259c2ca57"
     },
     "R/event_screen.R": {
-      "checksum": "68b9cf52f3673e070a08b23c922fa8a7"
+      "checksum": "43d76b29117a3b878d15c3586ea7ec84"
     },
     "R/facilities.R": {
       "checksum": "daa229cd135d2e4b14a6f2de1a0dccf3"
@@ -2025,7 +2025,7 @@
       "checksum": "410f6b98dbc826beee4ed581263b6c8f"
     },
     "R/master.R": {
-      "checksum": "73a472296d0a8c5b8c679a830adde42f"
+      "checksum": "60769a293fb74b096d226c94e0e98cd8"
     },
     "R/model_comparison.R": {
       "checksum": "5978d041ad8cc76e6f378993b0364ce4"
@@ -2034,7 +2034,7 @@
       "checksum": "814d989b7f4a7e782fff9180c4164cf9"
     },
     "R/network_compare.R": {
-      "checksum": "7b80054b09c9fb6263f0ed1d2ab12649"
+      "checksum": "3303912c5c0f09ca25a3b0446c71745a"
     },
     "R/portal.R": {
       "checksum": "10780a1bcdf5a639a9fd7597d01d5625"

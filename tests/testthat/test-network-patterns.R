@@ -47,3 +47,16 @@ testthat::test_that('new comparison and event views render real archives',{
  testthat::expect_false(grepl('Select daily',output$cmp_status));testthat::expect_false(is.null(output$cmp_series))
  })
 })
+
+testthat::test_that('Suncor shortcut survives the dependent network selector update',{
+ shiny::testServer(e$server,{
+  sent<-list();session$sendInputMessage<-function(inputId,message){sent[[inputId]]<<-message}
+  session$setInputs(cmp_net_a='CCND',cmp_net_b='CCND')
+  session$setInputs(cmp_suncor=1)
+  pending<-session$userData$cmp_b_pending
+  testthat::expect_match(pending,'Suncor D2.*Hydrogen sulfide')
+  session$setInputs(cmp_net_b='Suncor fenceline')
+  testthat::expect_equal(sent$cmp_b$value,pending)
+  testthat::expect_null(session$userData$cmp_b_pending)
+ })
+})

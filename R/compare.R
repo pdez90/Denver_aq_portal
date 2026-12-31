@@ -1,3 +1,13 @@
+# A network update must settle before its dependent server-side selectize choice.
+set_comparison_site<-function(input,session,side,id){
+ d<-series_catalog[match(id,series_catalog$id),];key<-paste0('cmp_',side);net_key<-paste0('cmp_net_',side)
+ if(identical(input[[net_key]],d$network)){
+  updateSelectizeInput(session,key,choices=series_choices(series_catalog[series_catalog$network==d$network,]),selected=id,server=TRUE)
+ }else{
+  session$userData[[paste0(key,'_pending')]]<-id
+  updateSelectInput(session,net_key,selected=d$network)
+ }
+}
 compare_ui<-card(h3('Compare sites across networks'),
  p('Choose any two fixed-site series. Matching pollutant, units, dates and averaging intervals are checked before calculating correlations. Mobile routes are explored on the map; a moving sensor is not treated as a fixed monitoring station.'),
  fluidRow(column(6,selectInput('cmp_net_a','First network',unique(series_catalog$network),'CCND'),selectizeInput('cmp_a','First site / measure',NULL)),
@@ -19,7 +29,9 @@ register_compare<-function(input,output,session){
    old<-isolate(input[[paste0('cmp_',s)]]);default<-if(s=='a')'CM2' else 'CM6'
    preferred<-d$id[d$station==default & d$pollutant=='Hydrogen sulfide']
    if(input[[paste0('cmp_net_',s)]]=='Love My Air')preferred<-d$id[d$station==if(s=='a')'Bruce Randolph M&H' else 'Swansea Elementary']
-   choice<-if(length(old)&&old %in% d$id)old else if(length(preferred))preferred[1] else d$id[1]
+   pending_key<-paste0('cmp_',s,'_pending');pending<-session$userData[[pending_key]]
+   choice<-if(length(pending)&&pending %in% d$id)pending else if(length(old)&&old %in% d$id)old else if(length(preferred))preferred[1] else d$id[1]
+   session$userData[[pending_key]]<-NULL
    updateSelectizeInput(session,paste0('cmp_',s),choices=series_choices(d),selected=choice,server=TRUE)
   },ignoreNULL=TRUE)
  })
@@ -28,8 +40,7 @@ register_compare<-function(input,output,session){
  observeEvent(input$cmp_suncor,{
   a<-series_catalog[series_catalog$network=='CCND'&series_catalog$station=='CM2'&series_catalog$pollutant=='Hydrogen sulfide',]
   b<-series_catalog[series_catalog$network=='Suncor fenceline'&series_catalog$pollutant=='Hydrogen sulfide',];counts<-vapply(b$id,function(id)nrow(match_series(a$id,id,TRUE,'2026-01-01','2026-03-31')$data),integer(1));b<-b[which.max(counts),]
-  updateSelectInput(session,'cmp_net_a',selected=a$network);updateSelectInput(session,'cmp_net_b',selected=b$network)
-  updateSelectizeInput(session,'cmp_a',choices=series_choices(a),selected=a$id,server=TRUE);updateSelectizeInput(session,'cmp_b',choices=series_choices(b),selected=b$id,server=TRUE)
+  set_comparison_site(input,session,'a',a$id);set_comparison_site(input,session,'b',b$id)
   updateSelectInput(session,'cmp_interval',selected='daily');updateDateRangeInput(session,'cmp_dates',start='2026-01-01',end='2026-03-31')
  })
  effective_daily<-reactive({input$cmp_interval=='daily'||any(meta()$interval=='daily')})
