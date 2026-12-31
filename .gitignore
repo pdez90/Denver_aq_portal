@@ -20,3 +20,6 @@ pipeline/cdphe_raw/
 pipeline/fenceline_raw/
 
 pipeline/ncar_raw/
+
+pipeline/lma_raw/
+pipeline/cems_raw/

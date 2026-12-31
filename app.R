@@ -22,10 +22,15 @@ source("R/cdphe.R", local=TRUE)
 ccnd_stations <- read_data("ccnd_stations")
 source("R/correlation.R",local=TRUE)
 source("R/fenceline.R",local=TRUE)
+source("R/series.R",local=TRUE)
 source("R/master.R",local=TRUE)
 source("R/unusual.R",local=TRUE)
 source("R/models.R",local=TRUE)
 source("R/model_comparison.R",local=TRUE)
+source("R/compare.R",local=TRUE)
+source("R/event_screen.R",local=TRUE)
+source("R/facilities.R",local=TRUE)
+source("R/portal.R",local=TRUE)
 ui <- fluidPage(
  title = "Denver Air Quality Observatory | Priyanka",
  tags$head(tags$style(HTML("
@@ -39,13 +44,14 @@ ui <- fluidPage(
  a{color:#00675e}.nav-tabs>li.active>a{font-weight:bold;color:#103c46}
  .table{font-size:14px} .table th{white-space:nowrap}.btn{border-radius:7px;white-space:normal;max-width:100%}
  .linked-view{display:grid;grid-template-columns:42% 58%}.linked-view::before,.linked-view::after{display:none}.linked-view>div{width:100%;float:none}@media(max-width:650px){.linked-view{grid-template-columns:100%}}
+ .cluster-count{background:#edf3f5;border:2px solid #526b77;color:#153846;border-radius:10px;text-align:center;font:12px/17px system-ui;padding:3px;box-shadow:0 1px 4px #8899a0}.cluster-count strong{font-size:16px}.neutral-cluster{background:transparent}
  .notice{padding:12px 16px;background:#fff0d5;border-left:4px solid #ba6c22}
  "))),
  div(class="hero",div(class="labeltop","DENVER AIR QUALITY OBSERVATORY  /  RESEARCH PROTOTYPE"),h1("Air quality across Denver"),
  p(style="color:#a2e4cc", "Created and maintained by Priyanka • Independent research resource"),
  "Historical snapshots from Denver and nearby Commerce City. Each view covers a different period. For current conditions, see ",
  tags$a(href="https://www.airnow.gov/",style="color:#a2e4cc", "AirNow"),"."),
- tabsetPanel(id="view",
+ portal_navigation(
  master_ui, unusual_ui,
  tabPanel("Monitor map",
  div(class="metrics",metric(nrow(school),"Love My Air PM₂.₅ sites"),metric(nrow(bad),"Flagged at capture"),
@@ -83,11 +89,15 @@ ui <- fluidPage(
  tags$a(href="https://github.com/pdez90/Denver_aq_portal", "Source code and reproducible pipeline"),
  selectInput("dataset","Table",download_tables),
  downloadButton("export","Download CSV"),h3("Source records"),
- p("The sources, cdphe_sources, fenceline_sources and ncar_sources tables contain source URLs and SHA-256 checksums. NCAR checksums identify downloaded subsets, not the full upstream files. CDPHE mobile, stationary, fenceline, master-map and analytical views have their own CSV downloads. Ground vs model also provides the paired observations and model values. Historical exports may be revised."),
+ p("The sources, cdphe_sources, fenceline_sources, fenceline_sources_q1, lma_history_sources, cems_sources and ncar_sources tables contain source URLs and SHA-256 checksums. NCAR checksums identify downloaded subsets, not the full upstream files. CDPHE mobile, stationary, fenceline, master-map and analytical views have their own CSV downloads. Ground vs model also provides the paired observations and model values. Historical exports may be revised."),
  tags$ul(lapply(seq_len(nrow(src)),function(i) tags$li(tags$a(href=src$url[i],src$file[i])))),
  p("Love My Air screening excludes offline, maintenance, stale, faulted, negative or missing AQI and updates outside the preceding three hours at capture. The three-hour window is a prototype choice. CCND missing or nonnumeric readings are omitted. H-25 retains Good records without substitution. The dashboard issues no health alerts.")))
  ))
 server <- function(input,output,session){
+ register_compare(input,output,session)
+ register_event_screen(input,output,session)
+ register_facilities(input,output,session)
+ register_portal(input,output,session)
  register_cdphe(input,output,session)
  register_correlation(input,output,session)
  register_fenceline(input,output,session)

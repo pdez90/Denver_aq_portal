@@ -5,19 +5,23 @@ options(timeout=180)
 args<-commandArgs(trailingOnly=TRUE)
 raw_dir<-if(length(args))args[1] else "pipeline/fenceline_raw"
 dir.create(raw_dir,recursive=TRUE,showWarnings=FALSE)
+quarter<-if(length(args)>1)as.integer(args[2]) else 3L
+stopifnot(quarter %in% c(1L,3L))
+output_file<-function(stem,ext)paste0("data/",stem,if(quarter==1L)"_q1" else "",ext)
 sources<-data.frame(facility=c("Suncor","Sinclair / Holly","Phillips 66"),
  file=c("suncor_2026q3.zip","holly_2026q3.zip","phillips66_2026q3.xlsx"),
  url=c("https://spectrum-reports.s3.us-east-2.amazonaws.com/suncor/Suncor+Q3+2026+Data+Packet.zip",
  "https://spectrum-reports.s3.us-east-2.amazonaws.com/holly/Holly+Energy+Q3+2026+Data+Packet.zip",
  "https://phillips66denverfenceline.sensible-edp.com/assets/P66%20Data%20Packet_Q3%202026.xlsx"),stringsAsFactors=FALSE)
+if(quarter==1L){sources$file<-gsub("q3","q1",sources$file);sources$url<-gsub("Q3","Q1",sources$url)}
 for(i in seq_len(nrow(sources))) {
  p<-file.path(raw_dir,sources$file[i]);if(!file.exists(p))download.file(sources$url[i],p,mode="wb",quiet=TRUE)
  if(grepl("zip$",p))unzip(p,exdir=file.path(raw_dir,sub(".zip$","",sources$file[i])))
 }
 sources$sha256<-vapply(file.path(raw_dir,sources$file),digest::digest,character(1),file=TRUE,algo="sha256")
 sources$retrieved_utc<-format(file.info(file.path(raw_dir,sources$file))$mtime,tz="UTC",format="%Y-%m-%dT%H:%M:%SZ")
-if(file.exists("data/fenceline_sources.csv")){
- old<-read.csv("data/fenceline_sources.csv");stopifnot(identical(sources$sha256,old$sha256));sources$retrieved_utc<-old$retrieved_utc
+if(file.exists(output_file("fenceline_sources",".csv"))){
+ old<-read.csv(output_file("fenceline_sources",".csv"));stopifnot(identical(sources$sha256,old$sha256));sources$retrieved_utc<-old$retrieved_utc
 }
 read_sheet<-function(p,s)as.data.frame(readxl::read_excel(p,sheet=s,col_types="text",.name_repair="unique"))
 number<-function(x)suppressWarnings(as.numeric(x))
@@ -84,9 +88,9 @@ locations[[3]] <- data.frame(path=as.character(loc[[3]]),lat=number(loc[[1]]),lo
 
 out<-do.call(rbind,summary_rows);rownames(out)<-NULL
 stopifnot(nrow(unique(out[c("facility","pollutant")]))==9)
-stopifnot(all(out$date>="2026-07-01" & out$date<="2026-09-30"),all(out$detected_records+out$below_detection_records+out$missing_or_other_flags==out$source_records))
-saveRDS(out,"data/fenceline_daily.rds",compress="xz")
-write.csv(do.call(rbind,locations),"data/fenceline_locations.csv",row.names=FALSE,na="")
-write.csv(do.call(rbind,monthly_limits),"data/fenceline_monthly_limits.csv",row.names=FALSE,na="")
-write.csv(sources,"data/fenceline_sources.csv",row.names=FALSE,na="")
+stopifnot(all(out$date>=if(quarter==1L)"2026-01-01" else "2026-07-01",out$date<=if(quarter==1L)"2026-03-31" else "2026-09-30"),all(out$detected_records+out$below_detection_records+out$missing_or_other_flags==out$source_records))
+saveRDS(out,output_file("fenceline_daily",".rds"),compress="xz")
+write.csv(do.call(rbind,locations),output_file("fenceline_locations",".csv"),row.names=FALSE,na="")
+write.csv(do.call(rbind,monthly_limits),output_file("fenceline_monthly_limits",".csv"),row.names=FALSE,na="")
+write.csv(sources,output_file("fenceline_sources",".csv"),row.names=FALSE,na="")
 message("Saved ",nrow(out)," daily path/pollutant summaries")

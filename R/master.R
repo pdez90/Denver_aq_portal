@@ -1,14 +1,19 @@
 master_daily<-readRDS("data/master_daily.rds")
 master_networks<-unique(master_daily$network)
-master_colors<-setNames(c("#087f78","#7c52a1","#bc6328","#276ea1","#8a6e36"),master_networks)
+master_colors<-setNames(c("#087f78","#7c52a1","#bc6328","#276ea1","#8a6e36","#4c687e"),master_networks)
 master_ui<-tabPanel("Master map",card(
  h3("Explore measurements across networks"),
  p("Choose a reporting period and pollutant. Markers summarize available records within that period; they do not imply simultaneous coverage or measurements between sites."),
  fluidRow(column(5,dateRangeInput("master_dates","Reporting dates",start="2025-01-01",end="2026-12-30",min="2025-01-01",max="2026-12-30")),
  column(4,selectInput("master_pollutant","Pollutant",c("All parameters",sort(unique(master_daily$pollutant))))),
- column(3,actionButton("master_ccnd","Open CCND comparisons"))),
+ column(3,actionButton("master_compare","Compare selected site"))),
+ div(class="notice","Map numbers count grouped locations/cells — they are NOT concentrations, AQI, or health-risk categories. Select a pollutant, zoom in, then click an individual marker to inspect its measurements. All cluster badges use the same neutral color."),
  checkboxGroupInput("master_networks","Networks",choices=master_networks,selected=master_networks,inline=TRUE),
- leafletOutput("master_map",height="500px"),textOutput("master_count"),
+ leafletOutput("master_map",height="450px"),textOutput("master_count"),
+ selectizeInput("master_location","Selected location — click a marker or search",NULL),
+ selectInput("master_average","Time-series detail",c("Native records for fixed sites"="native","Daily summaries"="daily")),
+ textOutput("master_detail_status"),plotOutput("master_series",height="280px"),
+ downloadButton("master_site_export","Download selected location records"),
  h3("Available coverage in this selection"),tableOutput("master_coverage"),
  downloadButton("master_export","Download selected daily spatial summaries"),
  tags$details(tags$summary("What these map summaries represent"),
@@ -23,7 +28,17 @@ register_master<-function(input,output,session){
   if(input$master_pollutant!="All parameters")d<-d[d$pollutant==input$master_pollutant,]
   d
  })
- observeEvent(input$master_ccnd,updateTabsetPanel(session,"view",selected="Nearby comparisons"))
+ observe({d<-selected();locations<-unique(paste(d$network,d$location,sep="|"));old<-isolate(input$master_location);updateSelectizeInput(session,"master_location",choices=setNames(locations,gsub("|"," · ",locations,fixed=TRUE)),selected=if(length(old)&&old %in% locations)old else locations[1],server=TRUE)})
+ observeEvent(input$master_map_marker_click,updateSelectizeInput(session,"master_location",selected=input$master_map_marker_click$id))
+ selected_rows<-reactive({req(input$master_location);d<-selected();d[paste(d$network,d$location,sep="|")==input$master_location,]})
+ selected_id<-reactive({d<-selected_rows();if(!nrow(d)||input$master_pollutant=="All parameters")return(character());network<-d$network[1];if(grepl("Love My Air",network))network<-"Love My Air";a<-series_catalog[series_catalog$station==d$location[1]&series_catalog$pollutant==d$pollutant[1],];if(network!="Facility fenceline")a<-a[a$network==network,];a$id[1]})
+ detail<-reactive({d<-selected_rows();id<-selected_id();if(length(id)&&!is.na(id)&&input$master_average=="native"){
+  x<-get_series(id);x<-x[x$date>=as.character(input$master_dates[1])&x$date<=as.character(input$master_dates[2]),];return(x)
+ };d$value<-ifelse(d$numeric_records>0,d$value_sum/d$numeric_records,NA_real_);d$time<-paste(d$date,"00:00:00");d})
+ output$master_detail_status<-renderText({d<-selected_rows();if(!nrow(d))return("No selected location.");if(input$master_pollutant=="All parameters")return("Choose one pollutant to show a time series with consistent units.");paste(d$location[1],"·",d$pollutant[1],"·",d$unit[1],". Daily summaries average screened numeric values; fenceline values exclude non-detects. Mobile cells reflect intermittent visits, not continuous sampling.")})
+ output$master_series<-renderPlot({validate(need(input$master_pollutant!="All parameters","Choose a single pollutant to display the selected location’s time series."));d<-detail();validate(need(nrow(d)>0&&any(is.finite(d$value)),"No screened numeric values in this selection."));par(mar=c(4,4.5,1,1));plot(as.POSIXct(d$time,tz="UTC"),d$value,type="o",pch=16,cex=.4,col="#087f78",xlab="UTC for hourly records; source date for daily summaries",ylab=paste(d$pollutant[1],d$unit[1]),bty="l")})
+ output$master_site_export<-downloadHandler(function()"selected_location.csv",function(file)write.csv(detail(),file,row.names=FALSE,na=""))
+ observeEvent(input$master_compare,{id<-selected_id();if(!length(id)||is.na(id)){showNotification("Select one pollutant and a fixed site first. Mobile cells do not have a continuous fixed-site history.",type="warning");return()};d<-series_catalog[series_catalog$id==id,];updateTabsetPanel(session,"view",selected="Compare");updateSelectInput(session,"compare_view",selected="sites");updateSelectInput(session,"cmp_net_a",selected=d$network);updateSelectizeInput(session,"cmp_a",choices=series_choices(series_catalog[series_catalog$network==d$network,]),selected=id,server=TRUE);updateDateRangeInput(session,"cmp_dates",start=input$master_dates[1],end=input$master_dates[2])})
  output$master_map<-renderLeaflet({
   d<-selected();m<-leaflet(options=leafletOptions(preferCanvas=TRUE))|>
    addTiles(urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png",attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors')|>setView(-104.94,39.79,11)
@@ -37,11 +52,11 @@ register_master<-function(input,output,session){
     range_text<-if(n>0)paste0(signif(min(x$minimum,na.rm=TRUE),4)," to ",signif(max(x$maximum,na.rm=TRUE),4)," ",htmltools::htmlEscape(x$unit[1])) else "No screened numeric values"
     paste0(htmltools::htmlEscape(x$pollutant[1]),": ",range_text,"; ",format(n,big.mark=",")," screened / ",format(sum(x$records),big.mark=",")," source records")
    },character(1))
-   list(lat=z$lat[1],lon=z$lon[1],network=z$network[1],popup=paste0("<strong>",htmltools::htmlEscape(z$location[1]),"</strong><br>",htmltools::htmlEscape(z$network[1]),"<br>",min(z$date)," to ",max(z$date),"<br>",paste(rows,collapse="<br>")))
+   list(id=paste(z$network[1],z$location[1],sep="|"),lat=z$lat[1],lon=z$lon[1],network=z$network[1],popup=paste0("<strong>",htmltools::htmlEscape(z$location[1]),"</strong><br>",htmltools::htmlEscape(z$network[1]),"<br>",min(z$date)," to ",max(z$date),"<br>",paste(rows,collapse="<br>")))
   })
   m|>addCircleMarkers(lng=vapply(dots,`[[`,numeric(1),"lon"),lat=vapply(dots,`[[`,numeric(1),"lat"),
    color=unname(master_colors[vapply(dots,`[[`,character(1),"network")]),radius=6,fillOpacity=.75,weight=1,
-   popup=vapply(dots,`[[`,character(1),"popup"),clusterOptions=markerClusterOptions(spiderfyOnMaxZoom=TRUE))|>
+   popup=vapply(dots,`[[`,character(1),"popup"),layerId=vapply(dots,`[[`,character(1),"id"),clusterOptions=markerClusterOptions(spiderfyOnMaxZoom=TRUE,iconCreateFunction=htmlwidgets::JS("function(cluster){return L.divIcon({html:'<div class=cluster-count><strong>'+cluster.getChildCount()+'</strong><br>locations</div>',className:'neutral-cluster',iconSize:L.point(76,46)});}")))|>
    addLegend(colors=unname(master_colors),labels=names(master_colors),position="bottomleft")
  })
  output$master_count<-renderText({d<-selected();paste(format(nrow(d),big.mark=","),"daily location/parameter summaries from",length(unique(d$network)),"networks. An empty layer means no coverage for these filters, not clean air.")})

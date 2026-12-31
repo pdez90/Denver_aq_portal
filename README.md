@@ -4,37 +4,39 @@ An R Shiny portal for observations in Denver and nearby Commerce City. [Open the
 
 **Sole contributor and maintainer: Priyanka.** Data providers retain attribution for their measurements and model products. This independent research resource is not an official City of Denver service.
 
-## What is available
+## Navigation and analyses
 
-- **Master map:** date, pollutant and network filters across CCND, Love My Air, CDPHE mobile/stationary observations and facility fencelines. Source counts, screened numeric ranges and date coverage accompany each location. Mobile points are aggregated to approximately 100 m cells. Dates follow each source clock; coverage is not necessarily simultaneous.
-- **Unusual readings:** CCND H₂S and PM₂.₅ event screening for a chosen period, last seven/30 calendar days, or the latest available week. A flag requires a reading above that station's preceding 30-day 99th percentile, with at least 168 baseline hours across seven dates. Consecutive flagged hours form episodes. Missing data or insufficient history produce an unknown/unassessed result, not a clean-air finding. CSV downloads retain all selected hours and peer context.
-- **CCND near Suncor:** a linked station map next to its time series, with the contemporaneous median of at least three other stations.
-- **Nearby comparisons:** distance-ranked station pairs, finite matched-hour counts, Pearson/Spearman correlations, optional hour-of-day adjustment, standardized paired time series, and station-minus-peer-median residuals. Cross-pollutant comparisons are exploratory because rolling H₂S and hourly-block PM₂.₅ intervals may not align exactly. No interpolation or significance claims.
-- **Ground vs model:** archived NCAR CONUS-AQ 12 km surface dry PM₂.₅ versus CCND ground observations, March 25–31, 2026. All six stations map to one model cell. Hourly clock-label matching or daily common-hour means (18 pairs minimum), bias, MAE, RMSE, correlations, station/cell map and residuals are available. Valid time, initialization time and lead hours are retained. Ground averaging blocks and model diagnostic times are not known to be identical; this is exploratory, not formal forecast verification.
-- **Fenceline comparison:** Suncor, Phillips 66 and Sinclair/Holly in the common July–September 2026 quarter; benzene, H₂S and HCN. Daily path summaries of source one-hour products retain detected, censored and other-flag counts, detection limits and units. Different sensitivities preclude ranking facilities by detected-value medians. The source clock/window conventions are not harmonized for hourly correlations.
-- **CDPHE mobile:** Q2 2026 Suncor/Phillips 66 and Holly routes, with GPS, time series, qualifiers and source-row provenance. Source clocks remain fixed MST (UTC−07), including summer. Maps omit questionable GPS and display at most 3,000 retained positions; downloads preserve all route/date records. Source inlet delays are not corrected.
-- **CDPHE stationary:** 2025 Commerce City and Wheat Ridge VOCs, carbonyls, metals and PAHs, preserving duration, units, quality codes, qualifiers and detection limits.
-- **Monitor map / Facility:** Love My Air snapshot screening and Suncor H-25 stack SO₂ mass plus its CEMS equipment inventory. Stack mass is not an ambient concentration.
-- **Smoke & events:** Denver County AQI, NOAA HMS overhead smoke and a curated 2017 ozone exceptional-event register. It distinguishes EPA concurrence from state-submitted monitor-days not reviewed in the July 2018 letter. The register is not exhaustive or a current status assessment; it does not remove observations.
-- **Models & forecasts:** official NCAR CONUS-AQ/WRF-Chem, WACCM and model-evaluation links with grid/method context. The separate Ground vs model tab uses public NCAR THREDDS numerical subsets for the archived 12 km comparison. Other products remain external links. GDEX account-based custom subsetting and WACCM requests have separate access requirements. The 4 km Colorado chemistry grid and 1.3 km meteorology-only grid are explicitly distinguished.
-- **Source catalog / Data and methods:** additional CDPHE repository links, integration status, source URLs, hashes and CSV downloads.
+Five sections organize tasks; networks are selected within them.
+
+- **Explore:** one master map for all loaded ambient networks. Neutral cluster badges count locations/cells, not concentrations or AQI. Select a pollutant and a marker (or searchable location) to see its native time series or daily summaries, download the records, and open the selected site in Compare. Mobile route and stationary laboratory detail views are available through the same section selector.
+- **Compare:** a shared site selector supports CCND, Love My Air and all three facility fencelines, plus CDPHE stationary samples. It checks pollutant, units, dates and native intervals. Hourly matching uses UTC; daily matching uses reporting dates. Maps, distances, nearest compatible sites, matched time series, Pearson/Spearman correlations and residuals accompany downloads. CCND–fenceline H2S comparisons now have Q1 2026 overlap. Daily fenceline medians include detected values only: their selection bias and different sensitivities prevent ranking facility impacts.
+- **Events:** custom dates, last 7/30 calendar days, latest available week/day; 90th/95th/99th percentiles, mean + k SD, median + k scaled MAD, health references and a user threshold. Statistical background is either the site's preceding history or its difference from a compatible reference site. Baseline dates exclude the screen period, minimum counts/dates are enforced, and missing/censored or insufficient data remain unassessed. Contiguous flagged points form episodes. Smoke and regulatory exceptional events are a separate view within Events.
+- **Facilities:** select Suncor, Phillips 66, Sinclair/Holly or Cherokee and then fenceline concentrations or stack emissions. Suncor H-25 January 2026 and Cherokee EPA facility 469, units 4/5/6, 2025 unit-hours are loaded. Cherokee retains Part 75 calculated/substitute indicators; it is not an archive of only direct CEMS measurements. No Phillips 66 or Holly stack series, or Cherokee fenceline series, has been loaded; this is explicitly a data gap.
+- **Data & methods:** coverage, downloads, source catalogs, quality information and NCAR product links. Priyanka remains the sole contributor/maintainer; data providers retain attribution.
+
+Ground-versus-NCAR is within **Compare**. The imported NCAR CONUS-AQ 12 km surface dry PM2.5 covers March 25–31, 2026; all six CCND sites share one cell. It retains valid/run times, lead hours, units, matched coverage, bias, MAE and RMSE. Love My Air's public history is provider AQI/NowCast, not mass concentration: it can be compared to other compatible Love My Air sites but is not inverted to µg/m³ or paired directly with the NCAR field. The UI explains pollutant/date/unit limitations for other networks. The 4 km Colorado model product is not imported.
+
+Health screening uses a **daily PM2.5 reference of 35 µg/m³** with at least 18 hourly values, or **provider PM2.5 AQI >100** on its native labels. Neither determines regulatory attainment or personal exposure. EPA's PM2.5 daily standard uses a three-year average of annual 98th-percentile concentrations at eligible monitors; its annual 9 µg/m³ benchmark does not apply to individual spikes. Averaged AQI is not assigned a health category. Other pollutants need duration-specific validated benchmarks before implementation. [EPA NAAQS](https://www.epa.gov/criteria-air-pollutants/naaqs-table); [AirNow categories](https://www.airnow.gov/aqi/aqi-basics/).
+
+Statistical k-SD/MAD flags are not proof of a plume or local-source contribution. Background can vary with hour, weather and season; pollution distributions are skewed and autocorrelated. Wind-sector analysis, upwind references, instrument QA, sustained episodes and meteorological normalization are appropriate next extensions, but are not implemented source attribution.
 
 ## Coverage and limits
 
 | Dataset | Bundled coverage |
 |---|---|
-| Love My Air | 28 partner-feed sites; capture 2026-12-30 18:22 UTC; each reading has its own update date; 12 flagged AQI values withheld |
+| Love My Air | Original 28-site AQI snapshot plus 4,405 public graph records (3,552 screened numeric); per-site dates vary, latest valid histories reach December 30, 2026 |
 | CCND | Six stations; January–March 2026; 2,159 source clock labels per pollutant |
 | Suncor CEMS | January 2026; 744 H-25 hourly SO₂ records |
 | CDPHE mobile | 334,179 records over 20 deployment dates, April 1–June 9, 2026 |
 | CDPHE stationary | 9,232 parameter records at two sites in 2025 |
-| Facility fencelines | 5,229 daily path/parameter summaries, July–September 2026 |
+| Facility fencelines | 10,325 daily path/parameter summaries, January–March and July–September 2026; Q2 not loaded |
+| Cherokee emissions | 26,280 unit-hour rows, units 4/5/6, calendar 2025; missing numeric mass retained |
 | NCAR WRF-Chem | Surface PM₂.₅, March 25–31, 2026 local dates; 168 valid hourly timestamps; one 12 km cell |
 | NOAA HMS | August 4–10, 2025, overlap at Denver CAMP |
 | EPA AirData | Denver County daily AQI, 2023–2025 |
 | Exceptional-event register | 16 monitor-days from the EPA letter of July 11, 2018 |
 
-**Measurements are historical snapshots, with no automatic refresh or live alerts.** Calendar-week searches may have no coverage. Shared patterns within CCND do not quantify a citywide regional contribution. A statistical flag, overhead smoke and an EPA-concurred exceptional event are different things. Correlations/residuals cannot identify a pollution source. Instrument response, siting, weather and clock/averaging conventions need consideration. Model-minus-observation residuals would include both model and measurement error.
+**The app analyzes saved snapshots when opened or filtered. It does not poll providers, monitor in the background, or send email, SMS or push alerts.** Calendar-week searches may have no coverage. Shared patterns within CCND do not quantify a citywide regional contribution. A statistical flag, overhead smoke and an EPA-concurred exceptional event are different things. Correlations/residuals cannot identify a pollution source. Instrument response, siting, weather and clock/averaging conventions need consideration. Model-minus-observation residuals would include both model and measurement error.
 
 Fenceline non-detects are never replaced with zero. Phillips 66's selected sheet contains valid one-hour records only; absent hours are not assumed valid. Mobile and stationary master-map numeric summaries omit flagged values; the stationary detail view intentionally shows original numeric values alongside qualifiers. AQI and concentration remain separate parameters. The Love My Air roster includes Fort Collins High School outside the initial Denver map extent.
 
@@ -60,7 +62,7 @@ source("scripts/manifest.R")
 source("scripts/deploy.R")
 ```
 
-Tests cover startup, output rendering, matched/cross-pollutant correlations, missing and constant series, preceding-period event baselines, episode grouping, empty periods, censoring counts and master-map consistency. GitHub Actions runs them on pushes and pull requests.
+Tests cover startup, five-section navigation, multi-network comparisons, unit incompatibilities, overlapping dates, baseline isolation, SD/MAD/percentile calculations, health averaging requirements, censored/unknown results, episode grouping, and facility views. GitHub Actions runs them on pushes and pull requests.
 
 Deployment uses the existing `pdez90` account on `connect.posit.cloud` and explicitly reuses the existing content ID. Credentials stay outside Git. Only `app.R`, `R/` and `data/` are bundled. Regenerate `manifest.json` after changing runtime files/dependencies. **GitHub pushes do not automatically republish this rsconnect deployment**; run `scripts/deploy.R` afterward. [Posit deployment documentation](https://docs.posit.co/connect-cloud/how-to/r/shiny-r.html).
 
@@ -78,6 +80,10 @@ install.packages(c("readxl", "xml2", "digest", "jsonlite", "data.table", "ncdf4"
 Rscript scripts/build_ccnd_locations.R
 Rscript scripts/build_cdphe.R
 Rscript scripts/build_fenceline.R
+Rscript scripts/build_fenceline.R pipeline/fenceline_raw 1
+Rscript scripts/build_lma_history.R
+Rscript scripts/build_cems.R
+Rscript scripts/build_observations.R
 Rscript scripts/build_master.R
 Rscript scripts/build_ncar.R
 ```
@@ -87,3 +93,10 @@ The CDPHE and fenceline scripts download missing inputs to ignored raw caches an
 Raw files are unnecessary to run the portal. Downloaded public source packets can be revised or removed upstream; their manifests preserve the expected hashes.
 
 The NCAR builder uses OPeNDAP for grid metadata and small public NCSS NetCDF subsets for hourly values, with two concurrent readers and retry/backoff for provider rate limits. It does not require a login for this public service. Arguments are raw-cache directory, start local date and end local date (defaults: March 25–31, 2026). The `ncar_sources` SHA-256 values identify exact downloaded subsets; server-generated history timestamps can change a subset file's hash without changing its numbers. The full upstream NetCDF files are not downloaded or hashed. NCAR/UCAR model attribution and the GDEX dataset citation remain linked in the app.
+
+
+The Love My Air builder archives the public parameter-detail responses and preserves provider AQI/NowCast labels and original negative sentinels. Screening removes negative, missing and offline-color graph values; the feed does not provide complete historic calibration or QA flags. Current site status is not projected backward. Some sites have stale history or no numeric records. Full historical PM2.5 concentrations must be obtained separately from the provider for NCAR comparison.
+
+The Cherokee builder downloads the public EPA Colorado 2025 hourly bulk CSV, then retains facility 469 with all unit-level source columns and indicators. The source hash covers the full state file. Local standard reporting time is MST (UTC−07); missing emissions are not filled with zero. The original full file is unnecessary to run the app.
+
+`build_observations.R` makes fixed-site series with explicit native intervals and methods. Same-site/time stationary replicate samples are reduced to their screened mean, with counts retained; original sample rows remain available in the stationary download. Statistical event screens exclude fenceline days containing censored observations rather than treat a detected-only median as an unbiased background. Shared comparison displays those medians with censoring counts for exploratory review. Mobile route points are not assigned fixed-site temporal correlations or health categories.

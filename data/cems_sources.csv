@@ -1,0 +1,2 @@
+"file","url","sha256","retrieved_utc","scope"
+"colorado_cems_2025.csv","https://api.epa.gov/easey/bulk-files/emissions/hourly/state/emissions-hourly-2025-co.csv","2485a7b300bb7e156c6f2994bb78f21134f8ccc2d3fb2156f245a8cb3dc81959","2026-12-31T03:32:33Z","Full Colorado hourly 2025 bulk CSV; portal retains Cherokee facility 469"

@@ -1881,7 +1881,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "3e28a11362d98534288b5fe26cfed54b"
+      "checksum": "7246122e90ea46be1fd082e4c7ad41c2"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
@@ -1907,20 +1907,38 @@
     "data/cdphe_stationary.rds": {
       "checksum": "f40f12fe026888159f26a8d2fa0578c9"
     },
+    "data/cems_sources.csv": {
+      "checksum": "45493a4c4b8cfb559f4ed5b50bb69bc5"
+    },
+    "data/cherokee_cems.rds": {
+      "checksum": "624a14256913891f721a68ed571150b5"
+    },
     "data/county.csv": {
       "checksum": "bba5edf1059f28abc4b04f4df679964d"
     },
     "data/exceptional_events.csv": {
       "checksum": "70ee8a8e2290358e762b1e80871b922a"
     },
+    "data/fenceline_daily_q1.rds": {
+      "checksum": "781dcb29952474143acff8bb1047e2c3"
+    },
     "data/fenceline_daily.rds": {
       "checksum": "611e5bca9f99736c7be8424613c929b6"
+    },
+    "data/fenceline_locations_q1.csv": {
+      "checksum": "bac5f6fa0c6e05faa5b7b571340bd33f"
     },
     "data/fenceline_locations.csv": {
       "checksum": "bac5f6fa0c6e05faa5b7b571340bd33f"
     },
+    "data/fenceline_monthly_limits_q1.csv": {
+      "checksum": "070a7605fb0fd9af8c6612d9ca00679e"
+    },
     "data/fenceline_monthly_limits.csv": {
       "checksum": "bf9c212d5d466e0daf67f942db1f5c7b"
+    },
+    "data/fenceline_sources_q1.csv": {
+      "checksum": "18d45370bf2cd3a18abec3ae50b9d12c"
     },
     "data/fenceline_sources.csv": {
       "checksum": "aae32e02d623756c62b98ab39417e9c6"
@@ -1928,8 +1946,14 @@
     "data/h2s.csv": {
       "checksum": "e458ca3462f810e791efb1b43b091c92"
     },
+    "data/lma_history_sources.csv": {
+      "checksum": "60ba248fa1c37a92b5487493cb5d76ad"
+    },
+    "data/lma_history.csv": {
+      "checksum": "c874a6e86048f94e6a2738f19d9db5ef"
+    },
     "data/master_daily.rds": {
-      "checksum": "aab2224b625729a32920a0615843623e"
+      "checksum": "15dee7cf0fa936dcbb3a983bb98a0045"
     },
     "data/ncar_cell_outline.csv": {
       "checksum": "9d2d8d93165226c23530e0e74f171b9b"
@@ -1945,6 +1969,9 @@
     },
     "data/ncar_station_cells.csv": {
       "checksum": "1778334a0765ef10f1723ae0246d2c2f"
+    },
+    "data/observations.rds": {
+      "checksum": "6af13fbfd587c5d32f8b875b2f441ba0"
     },
     "data/pm.csv": {
       "checksum": "dff7df1c1251fa8a7431af97ef79c697"
@@ -1973,20 +2000,35 @@
     "R/cdphe.R": {
       "checksum": "321c0bded0c76343b562bf79ce13156e"
     },
+    "R/compare.R": {
+      "checksum": "c06c4cf5f061ad214f9b5d3b27f157ef"
+    },
     "R/correlation.R": {
       "checksum": "6b6fb094ea6f499c7f6a8c7aedc456b2"
     },
+    "R/event_screen.R": {
+      "checksum": "1a28f7972dd7e3b9f8409c53dcc13518"
+    },
+    "R/facilities.R": {
+      "checksum": "daa229cd135d2e4b14a6f2de1a0dccf3"
+    },
     "R/fenceline.R": {
-      "checksum": "2b2c96e361e2647d5134664c6fb576db"
+      "checksum": "e8a356ed5f948634aef269b5af13905a"
     },
     "R/master.R": {
-      "checksum": "50e152d0ffc08c5a74c9bdb896c6450b"
+      "checksum": "eea8fc60e8ddc8cf36b960af0db2fb53"
     },
     "R/model_comparison.R": {
       "checksum": "0b38b048f81f49ca9f69132ddd9f2e40"
     },
     "R/models.R": {
       "checksum": "814d989b7f4a7e782fff9180c4164cf9"
+    },
+    "R/portal.R": {
+      "checksum": "8597a19953bb24df2c9716ac08577349"
+    },
+    "R/series.R": {
+      "checksum": "bcccffa7333b332bdbafacf636e09796"
     },
     "R/unusual.R": {
       "checksum": "0020c41f9b4ad397bb630cf1441979c8"

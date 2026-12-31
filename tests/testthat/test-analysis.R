@@ -88,7 +88,7 @@ testthat::test_that("fenceline censoring counts and master-map coordinates remai
  m<-readRDS("data/master_daily.rds")
  testthat::expect_true(all(is.finite(m$lat)&is.finite(m$lon)))
  testthat::expect_true(all(m$numeric_records<=m$records))
- testthat::expect_equal(sum(m$records[m$network=="Facility fenceline"]),sum(d$source_records))
+ testthat::expect_equal(sum(m$records[m$network=="Facility fenceline"]),sum(d$source_records)+sum(readRDS("data/fenceline_daily_q1.rds")$source_records))
  testthat::expect_true(all(is.na(m$minimum[m$numeric_records==0])))
 })
 

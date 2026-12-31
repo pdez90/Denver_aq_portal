@@ -7,6 +7,7 @@ master<-list()
 # Sum/count/min/max of strictly screened numeric values; total records also retained.
 reduce<-function(d) {
  d<-as.data.table(d)
+ d[,value:=as.numeric(value)]
  d[,.(records=.N,numeric_records=sum(is.finite(value)),
       value_sum=sum(value,na.rm=TRUE),
       minimum=if(any(is.finite(value)))min(value,na.rm=TRUE) else NA_real_,
@@ -44,13 +45,16 @@ for(p in c("Benzene","Hydrogen_Sulfide","Hydrogen_Cyanide","Toluene","Xylene","T
  master[[p]]<-reduce(data.frame(network="CDPHE mobile (approx. 100 m cells)",location=paste(d$route,d$asset,round(d$Latitude,3),round(d$Longitude,3)),
   lat=round(d$Latitude,3),lon=round(d$Longitude,3),date=d$date,pollutant=name,unit="ppb",value=v))
 }
-d<-readRDS("data/fenceline_daily.rds");loc<-read_data("fenceline_locations")
+d<-rbind(readRDS("data/fenceline_daily.rds"),readRDS("data/fenceline_daily_q1.rds"));loc<-read_data("fenceline_locations")
+q1loc<-read_data("fenceline_locations_q1");stopifnot(all(paste(q1loc$facility,q1loc$path) %in% paste(loc$facility,loc$path)))
 stopifnot(!anyDuplicated(paste(loc$facility,loc$path)))
 d<-merge(d,loc,by=c("facility","path"),all.x=TRUE)
 stopifnot(all(is.finite(d$lat)),all(is.finite(d$lon)))
 master$fence<-data.table(network="Facility fenceline",location=paste(d$facility,d$path),lat=d$lat,lon=d$lon,date=d$date,pollutant=d$pollutant,unit="ppb",
  records=d$source_records,numeric_records=d$detected_records,
  value_sum=ifelse(d$detected_records>0,d$mean_detected_ppb*d$detected_records,0),minimum=d$minimum_ppb,maximum=d$maximum_ppb)
+d<-read_data("lma_history")
+master$lma_history<-reduce(data.frame(network="Love My Air history",location=d$station,lat=d$lat,lon=d$lon,date=substr(d$local_time,1,10),pollutant="PM2.5 AQI",unit="AQI",value=d$value))
 out<-as.data.frame(rbindlist(master));out<-out[order(out$network,out$location,out$date,out$pollutant),]
 rownames(out)<-NULL
 saveRDS(out,"data/master_daily.rds",compress="xz")
