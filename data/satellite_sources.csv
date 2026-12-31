@@ -1,0 +1,4 @@
+product,source_url,retrieved_utc,sha256,source_first,source_last,source_rows,denver_bbox_rows,bounds
+noaa20,https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_USA_contiguous_and_Hawaii_7d.csv,2026-12-31T04:57:50.973600+00:00,c60ec142f0b16d3b46e6cca0da344fd538779ad35256ea9ac9c80531bdab25fb,2026-12-23,2026-12-30,7027,1,39.5..40.1 N; -105.25..-104.5 E
+noaa21,https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_USA_contiguous_and_Hawaii_7d.csv,2026-12-31T04:57:51.045587+00:00,e3c600fa066184a3fe7b90ce869cefb72c78228eeaab5a9857b4507ebeb825af,2026-12-23,2026-12-30,6727,1,39.5..40.1 N; -105.25..-104.5 E
+landsat,https://firms.modaps.eosdis.nasa.gov/data/active_fire/landsat/csv/LANDSAT_USA_contiguous_and_Hawaii_7d.csv,2026-12-31T04:57:51.232458+00:00,e1799b4082208c31e86c69282215d1447f4b20e8112415107bc5441eced23d1f,2026-12-23,2026-12-30,17877,0,39.5..40.1 N; -105.25..-104.5 E

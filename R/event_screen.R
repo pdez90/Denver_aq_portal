@@ -1,5 +1,5 @@
 # A statistical anomaly and a health reference crossing are different tests.
-screen_series<-function(d,start,end,method='percentile',percentile=.99,k=3,baseline_days=30,minimum=72,reference=NULL,custom=NA_real_){
+screen_series<-function(d,start,end,method='percentile',percentile=.99,k=3,baseline_days=30,minimum=72,reference=NULL,custom=NA_real_,health_id='auto'){
  start<-as.Date(start);end<-as.Date(end);stopifnot(start<=end,percentile>0,percentile<1,k>0,baseline_days>0,minimum>=2)
  d$screen_value<-d$value
  # Detection-only daily medians are not an unbiased background distribution.
@@ -15,9 +15,7 @@ screen_series<-function(d,start,end,method='percentile',percentile=.99,k=3,basel
  minimum_days<-if(d$interval[1]=='hourly')3L else min(14L,minimum)
  threshold<-NA_real_;reason<-''
  if(method=='health'){
-  if(d$pollutant[1]=='PM2.5'&&d$unit[1]=='ug/m3'&&d$interval[1]=='daily')threshold<-35
-  else if(d$pollutant[1]=='PM2.5 AQI'&&d$unit[1]=='AQI'&&d$interval[1]=='hourly')threshold<-100
-  else reason<-'No health reference implemented for this pollutant and averaging interval. Select PM2.5 concentration (daily) or provider PM2.5 AQI (native hourly labels).'
+  h<-health_reference_for(d,health_id);threshold<-h$threshold;if(!is.finite(threshold))reason<-h$note
  }else if(method=='custom')threshold<-custom
  else if(n<minimum||days<minimum_days)reason<-paste('Insufficient preceding baseline:',n,'finite points across',days,'dates; requires',minimum,'points and',minimum_days,'dates.')
  else if(method=='percentile')threshold<-as.numeric(quantile(x,percentile,type=7))
@@ -35,7 +33,7 @@ screen_series<-function(d,start,end,method='percentile',percentile=.99,k=3,basel
   group<-cumsum(c(TRUE,diff(as.numeric(as.POSIXct(flagged$time,tz='UTC')))>step*1.5))
   episodes<-do.call(rbind,lapply(split(flagged,group),function(x)data.frame(start=x$time[1],end=tail(x$time,1),points=nrow(x),peak=max(x$screen_value))))
  }
- list(data=d,episodes=episodes,baseline_n=n,baseline_days=days,baseline_start=start-baseline_days,baseline_end=start-1,threshold=threshold,reason=reason)
+ list(data=d,episodes=episodes,baseline_n=n,baseline_days=days,baseline_start=start-baseline_days,baseline_end=start-1,threshold=threshold,reason=reason,health=if(method=='health')h else NULL)
 }
 event_ui<-card(h3('High readings: choose what “high” means'),
  p('A statistical flag means high relative to a chosen background. A health-reference crossing compares the appropriate averaging interval with a published benchmark. Neither identifies an emission source or proves a regulatory violation.'),
@@ -52,6 +50,7 @@ event_ui<-card(h3('High readings: choose what “high” means'),
  conditionalPanel("input.screen_method == 'percentile' || input.screen_method == 'sd' || input.screen_method == 'mad'",fluidRow(column(6,numericInput('screen_baseline','Preceding baseline days',30,min=3,max=365)),column(6,numericInput('screen_minimum','Minimum baseline points',72,min=2,max=8760))),
  selectInput('screen_background','Statistical background',c('This site’s preceding history'='own','First subtract a reference site at each matching time'='reference')),
  conditionalPanel("input.screen_background == 'reference'",selectizeInput('screen_reference','Reference series (same pollutant, units and interval)',NULL))),
+ conditionalPanel("input.screen_method == 'health'",selectInput('screen_health','Published reference',health_choices('PM2.5')),actionButton('screen_health_catalog','Compare health references and standards')),
  conditionalPanel("input.screen_method == 'custom'",numericInput('screen_custom','User-defined threshold (selected units)',10)),
  p('Baseline dates always precede the selected period. Hourly statistical screens need at least three baseline dates; daily screens need at least 14 dates (or the chosen point minimum if lower). Baselines should represent comparable season, hour and weather. k standard deviations is an exploratory threshold, not a plume probability; air pollution is often skewed and autocorrelated. MAD is less sensitive to extreme baseline readings.'),
  tabsetPanel(id='screen_detail_view',
@@ -61,12 +60,12 @@ event_ui<-card(h3('High readings: choose what “high” means'),
  tabPanel('Timing & wind',event_patterns_ui),tabPanel('Multiple pollutants',multi_event_ui)),
  tags$details(tags$summary('Health references and limits'),
  p('PM2.5: a daily concentration above 35 µg/m³ is shown as a screening-level reference crossing. At least 18 hourly values are required. EPA’s 24-hour standard uses the three-year average of annual 98th-percentile daily concentrations at eligible regulatory monitors; a single day at a community sensor does not determine attainment. The annual 9 µg/m³ benchmark must not be applied to individual hours.'),
- p('Love My Air: its published PM2.5 AQI greater than 100 enters the Unhealthy for Sensitive Groups-or-higher range. This uses the provider’s AQI/NowCast; it is not recalculated from concentration. AQI daily averages are not assigned health categories. Other pollutant health thresholds need a validated duration-specific reference before being added.'),
+ p('Love My Air: its published PM2.5 AQI greater than 100 enters the Unhealthy for Sensitive Groups-or-higher range. This uses the provider’s AQI/NowCast; it is not recalculated from concentration. AQI daily averages are not assigned health categories. CCND H2S also supports the OEHHA acute reference and California hourly standard. Open Compare health references for their units, conversion and scope.'),
  tags$a(href='https://www.epa.gov/criteria-air-pollutants/naaqs-table','EPA ambient standards'),' · ',tags$a(href='https://www.airnow.gov/aqi/aqi-basics/','AirNow AQI categories')))
 register_event_screen<-function(input,output,session){
  observeEvent(input$screen_network,{d<-series_catalog[series_catalog$network==input$screen_network,];preferred<-d$id[d$station=='CM2'&d$pollutant=='PM2.5'];if(input$screen_network=='Love My Air')preferred<-d$id[d$station=='Bruce Randolph M&H'];old<-isolate(input$screen_id);pending<-session$userData$screen_pending;session$userData$screen_pending<-NULL;updateSelectizeInput(session,'screen_id',choices=series_choices(d),selected=if(length(pending)&&pending %in% d$id)pending else if(length(old)&&old %in% d$id)old else if(length(preferred))preferred[1] else d$id[1],server=TRUE)})
  meta<-reactive({req(input$screen_id %in% series_catalog$id);series_catalog[match(input$screen_id,series_catalog$id),]})
- observeEvent(input$screen_id,{m<-meta();d<-series_catalog[series_catalog$unit==m$unit&series_catalog$pollutant==m$pollutant&series_catalog$interval==m$interval&series_catalog$id!=m$id,];updateSelectizeInput(session,'screen_reference',choices=series_choices(d),server=TRUE);updateNumericInput(session,'screen_minimum',value=if(m$interval=='daily')14 else 72)})
+ observeEvent(input$screen_id,{m<-meta();updateSelectInput(session,'screen_health',choices=health_choices(m$pollutant),selected='auto');d<-series_catalog[series_catalog$unit==m$unit&series_catalog$pollutant==m$pollutant&series_catalog$interval==m$interval&series_catalog$id!=m$id,];updateSelectizeInput(session,'screen_reference',choices=series_choices(d),server=TRUE);updateNumericInput(session,'screen_minimum',value=if(m$interval=='daily')14 else 72)})
  observeEvent(list(input$screen_id,input$screen_average),{m<-meta();updateNumericInput(session,'screen_minimum',value=if(m$interval=='daily'||identical(input$screen_average,'daily'))14 else 72)})
  observeEvent(input$screen_week,{today<-as.Date(Sys.time(),tz='America/Denver');updateDateRangeInput(session,'screen_dates',start=today-6,end=today)})
  observeEvent(input$screen_month,{today<-as.Date(Sys.time(),tz='America/Denver');updateDateRangeInput(session,'screen_dates',start=today-29,end=today)})
@@ -81,13 +80,13 @@ register_event_screen<-function(input,output,session){
    validate(need(input$screen_reference %in% series_catalog$id,'Choose a compatible reference series.'));ref<-get_series(input$screen_reference,daily)
    validate(need(ref$unit[1]==d$unit[1]&&ref$pollutant[1]==d$pollutant[1]&&ref$interval[1]==d$interval[1],'Reference units, pollutant and interval must match.'))
   }
-  screen_series(d,input$screen_dates[1],input$screen_dates[2],input$screen_method,as.numeric(input$screen_percentile),input$screen_k,input$screen_baseline,input$screen_minimum,ref,input$screen_custom)
+  screen_series(d,input$screen_dates[1],input$screen_dates[2],input$screen_method,as.numeric(input$screen_percentile),input$screen_k,input$screen_baseline,input$screen_minimum,ref,input$screen_custom,if(is.null(input$screen_health))'auto' else input$screen_health)
  })
  register_event_patterns(input,output,session,result,meta)
- output$screen_effective<-renderText({m<-meta();if(identical(input$screen_method,'health')){if(m$pollutant=='PM2.5'&&m$unit=='ug/m3')'Health screening automatically uses daily PM2.5 means with at least 18 hourly values and the 35 µg/m³ reference.' else if(m$pollutant=='PM2.5 AQI'&&identical(input$screen_average,'native'))'Health screening uses the provider’s native AQI values: a value greater than 100 crosses the category reference.' else 'No compatible health reference is configured for this selection.'}else paste('Screening units:',m$unit,'. Episode times are UTC for hourly series and source reporting dates for daily series.')})
+ output$screen_effective<-renderText({m<-meta();if(identical(input$screen_method,'health'))result()$health$note else paste('Screening units:',m$unit,'. Episode times are UTC for hourly series and source reporting dates for daily series.')})
  output$screen_status<-renderText({r<-result();if(nzchar(r$reason))r$reason else paste(sum(r$data$flagged,na.rm=TRUE),'flagged points in',nrow(r$episodes),'episodes. These are screening results; inspect instrument flags, neighboring sites, wind and source records before interpretation.')})
- output$screen_summary<-renderTable({r<-result();data.frame(Threshold=r$threshold,Units=meta()$unit,Averaging=if(nrow(r$data))r$data$interval[1] else 'No selected records',Eligible_points=sum(is.finite(r$data$screen_value)),Unassessed_points=sum(is.na(r$data$flagged)),Baseline_points=r$baseline_n,Baseline_dates=r$baseline_days,Baseline_start=as.character(r$baseline_start),Baseline_end=as.character(r$baseline_end))},digits=3,na='Not assessed')
+ output$screen_summary<-renderTable({r<-result();d<-data.frame(Threshold=r$threshold,Units=meta()$unit,Averaging=if(nrow(r$data))r$data$interval[1] else 'No selected records',Eligible_points=sum(is.finite(r$data$screen_value)),Unassessed_points=sum(is.na(r$data$flagged)));if(input$screen_method%in%c('percentile','sd','mad'))d<-cbind(d,data.frame(Baseline_points=r$baseline_n,Baseline_dates=r$baseline_days,Baseline_start=as.character(r$baseline_start),Baseline_end=as.character(r$baseline_end)));d},digits=3,na='Not assessed')
  output$screen_plot<-renderPlot({r<-result();d<-r$data;validate(need(nrow(d)>0&&any(is.finite(d$screen_value)),r$reason));t<-as.POSIXct(d$time,tz='UTC');par(mar=c(4,4.5,1,1));plot(t,d$screen_value,type='o',pch=16,cex=.8,lwd=1.5,col='#087f78',xlab=if(d$interval[1]=='daily')'Source reporting date' else 'UTC',ylab=meta()$unit,ylim=range(c(d$screen_value,r$threshold),finite=TRUE),bty='l');if(is.finite(r$threshold))abline(h=r$threshold,lty=2,col='#ba6c22');points(t[which(d$flagged)],d$screen_value[which(d$flagged)],col='#ba6c22',pch=16)})
  output$screen_episodes<-renderTable({d<-result()$episodes;head(d[order(-d$peak),],100)},digits=3)
- output$screen_export<-downloadHandler(function()'event_screen.csv',function(file){r<-result();d<-r$data;d$screen_method<-rep(input$screen_method,nrow(d));d$percentile<-rep(input$screen_percentile,nrow(d));d$k<-rep(input$screen_k,nrow(d));d$baseline_start<-rep(as.character(r$baseline_start),nrow(d));d$baseline_end<-rep(as.character(r$baseline_end),nrow(d));d$baseline_points<-rep(r$baseline_n,nrow(d));d$minimum_baseline_points<-rep(input$screen_minimum,nrow(d));d$reference_id<-rep(if(input$screen_background=='reference'&&input$screen_method %in% c('percentile','sd','mad'))input$screen_reference else '',nrow(d));write.csv(d,file,row.names=FALSE,na='')})
+ output$screen_export<-downloadHandler(function()'event_screen.csv',function(file){r<-result();d<-r$data;d$screen_method<-rep(input$screen_method,nrow(d));d$percentile<-rep(input$screen_percentile,nrow(d));d$k<-rep(input$screen_k,nrow(d));d$baseline_start<-rep(as.character(r$baseline_start),nrow(d));d$baseline_end<-rep(as.character(r$baseline_end),nrow(d));d$baseline_points<-rep(r$baseline_n,nrow(d));d$minimum_baseline_points<-rep(input$screen_minimum,nrow(d));d$reference_id<-rep(if(input$screen_background=='reference'&&input$screen_method %in% c('percentile','sd','mad'))input$screen_reference else '',nrow(d));if(!is.null(r$health)){d$health_reference_id<-rep(r$health$id,nrow(d));d$health_reference_note<-rep(r$health$note,nrow(d));d$health_reference_url<-rep(r$health$url,nrow(d))};write.csv(d,file,row.names=FALSE,na='')})
 }

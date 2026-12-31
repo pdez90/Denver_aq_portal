@@ -1,0 +1,27 @@
+"""Curated inhalation references transcribed from linked primary sources, reviewed 2026-12-30.
+Values retain source units. Only explicitly validated portal screen rules are enabled.
+"""
+import csv,pathlib
+rows=[]
+oehha='https://oehha.ca.gov/air/general-info/oehha-acute-8-hour-and-chronic-reference-exposure-level-rel-summary'
+epa='https://www.epa.gov/criteria-air-pollutants/naaqs-table'
+carb='https://ww2.arb.ca.gov/sites/default/files/2024-08/AAQS%20Table_ADA_FINAL_07222024.pdf'
+def add(id,p,agency,kind,value,unit,duration,form,url,screen='none',screen_value='',screen_unit='',note=''):
+ rows.append(dict(id=id,pollutant=p,agency=agency,kind=kind,value=value,unit=unit,duration=duration,form=form,source_url=url,reviewed='2026-12-30',screen_rule=screen,screen_value=screen_value,screen_unit=screen_unit,note=note))
+for name,tag,vals in [('Hydrogen sulfide','h2s',{'1 hour':42,'Chronic':10}),('Hydrogen cyanide','hcn',{'1 hour':340,'Chronic':9}),('Benzene','benzene',{'1 hour':27,'8 hours':3,'Chronic':3}),('Formaldehyde','formaldehyde',{'1 hour':55,'8 hours':9,'Chronic':9}),('Ethylene oxide','eto',{'Chronic':30}),('Hexavalent chromium compounds','cr6',{'Chronic':.2}),('Acrolein','acrolein',{'1 hour':2.5,'8 hours':.7,'Chronic':.35}),('Toluene','toluene',{'1 hour':5000,'8 hours':830,'Chronic':420}),('Ammonia','ammonia',{'1 hour':3200,'Chronic':200})]:
+ for duration,value in vals.items():
+  screen=tag=='h2s' and duration=='1 hour'
+  add('oehha_'+tag+'_'+duration.replace(' ','_'),name,'California OEHHA','Noncancer health reference (REL)',value,'ug/m3',duration,'Annual average exposure for long-term continuous exposure' if duration=='Chronic' else 'Repeated 8-hour exposure' if duration=='8 hours' else '1-hour exposure',oehha,'ccnd_h2s_hourly' if screen else 'none',42*24.45/34.08 if screen else '', 'ppb' if screen else '', 'Portal screening uses about 30.1 ppb: 42 ug/m3 × 24.45 / 34.08 at 25°C and 1 atm. This is a stated reference conversion, not measured Denver air density.' if screen else 'Noncancer reference; does not quantify cancer risk.')
+for id,p,v,u,d,f in [
+ ('pm25_day','PM2.5',35,'ug/m3','24 hours','Annual 98th percentile of daily concentrations, averaged across 3 years'),('pm25_year','PM2.5',9,'ug/m3','1 year','Annual mean averaged across 3 years'),('pm10_day','PM10',150,'ug/m3','24 hours','No more than one exceedance per year, on average over 3 years'),('no2_hour','Nitrogen dioxide',100,'ppb','1 hour','Annual 98th percentile of daily hourly maxima, averaged across 3 years'),('no2_year','Nitrogen dioxide',53,'ppb','1 year','Annual mean'),('so2_hour','Sulfur dioxide',75,'ppb','1 hour','Annual 99th percentile of daily hourly maxima, averaged across 3 years'),('ozone','Ozone',.070,'ppm','8 hours','Annual fourth-highest daily 8-hour maximum, averaged across 3 years'),('co_hour','Carbon monoxide',35,'ppm','1 hour','No more than one exceedance per year'),('co_8','Carbon monoxide',9,'ppm','8 hours','No more than one exceedance per year'),('lead','Lead',.15,'ug/m3','Rolling 3 months','Maximum mean of 3 consecutive monthly means in a 3-year period')]:
+ add('epa_'+id,p,'US EPA','Primary ambient air standard (NAAQS)',v,u,d,f,epa,'pm25_daily' if id=='pm25_day' else 'none',35 if id=='pm25_day' else '', 'ug/m3' if id=='pm25_day' else '', 'Sensor screening is not a regulatory attainment determination; monitor eligibility, data completeness, rounding and the full form matter.')
+for tag,name,value in [('0061','Hydrogen sulfide',.002),('0276','Benzene',.03)]:
+ add('iris_'+tag,name,'US EPA IRIS','Noncancer health reference (RfC)',value,'mg/m3','Chronic','Continuous long-term inhalation exposure','https://iris.epa.gov/ChemicalLanding/&substance_nmbr='+tag,note='Multiply mg/m3 by 1,000 for ug/m3. Not an acute limit or a cancer-risk threshold. Assessment updated in 2003; source checked 2026-12-30.')
+for tag,name,v,u,d in [('h2s','Hydrogen sulfide',.03,'ppm','1 hour'),('pm10_day','PM10',50,'ug/m3','24 hours'),('pm10_year','PM10',20,'ug/m3','1 year'),('pm25_year','PM2.5',12,'ug/m3','1 year'),('no2_hour','Nitrogen dioxide',.18,'ppm','1 hour'),('no2_year','Nitrogen dioxide',.030,'ppm','1 year')]:
+ add('carb_'+tag,name,'California CARB','California ambient standard',v,u,d,'Annual mean' if d=='1 year' else 'Concentration level; consult California rule for applicability',carb,'ccnd_h2s_hourly' if tag=='h2s' else 'none',30 if tag=='h2s' else '','ppb' if tag=='h2s' else '', 'California standard, not Colorado law. H2S standard addresses odor; 0.03 ppm = 30 ppb.' if tag=='h2s' else 'California standard, not Colorado law.')
+add('texas_h2s','Hydrogen sulfide','Texas TCEQ','Texas residential-area H2S standard',80,'ppb','30 minutes','Net ground-level concentration affecting residential, business or commercial property','https://www.tceq.texas.gov/downloads/assistance/industry/oil-gas/pb2002-report.pdf',note='Requires a net concentration and 30-minute observations. Loaded hourly CCND data cannot assess this standard; not Colorado law.')
+add('aqi_100','PM2.5 AQI','US EPA AirNow','Published AQI category boundary',100,'AQI','Provider NowCast','Above 100 enters Unhealthy for Sensitive Groups or a higher category','https://www.airnow.gov/aqi/aqi-basics/','lma_aqi',100,'AQI','AQI is a nonlinear index, not concentration. No daily averaging of AQI for health categories.')
+p=pathlib.Path(__file__).resolve().parents[1]/'data/health_references.csv'
+with p.open('w') as f:
+ w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
+print(len(rows),'references')

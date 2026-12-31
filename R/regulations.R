@@ -1,0 +1,27 @@
+regulation_ui<-card(h3('Colorado air toxics and refinery rulemaking'),
+ p(strong('Reviewed December 30, 2026. '),'This page separates enacted laws, adopted rules and proposals. Hearing schedules and participation deadlines can change; follow the official docket links for current notices.'),
+ h4('What governs air toxics now?'),
+ tags$ul(
+  tags$li(strong('HB21-1189 — covered-facility monitoring. '),'Requires fenceline monitoring, public reporting and community notification procedures for covered air toxics. These requirements support the Suncor, Phillips 66 and Sinclair / Holly monitoring views. ',source_link('https://leg.colorado.gov/bills/hb21-1189','Enacted law')),
+  tags$li(strong('HB22-1244 — statewide air toxics program. '),'Established annual emissions reporting, ambient monitoring and a process for priority contaminants, health-based standards and emission controls. ',source_link('https://leg.colorado.gov/bills/hb22-1244','Enacted law')),
+  tags$li(strong('Regulation 30 — priority toxic air contaminants. '),'Benzene, ethylene oxide, formaldehyde, hydrogen sulfide and hexavalent chromium compounds were selected in January 2025. The current listed version was adopted April 17, 2026 and became effective June 14, 2026. ',source_link('https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&agencyID=7&ruleId=3464&seriesNum=5+CCR+1001-34','Current rule and versions')),
+  tags$li(strong('2026 control measures. '),'The official Regulation 24 and 30 dockets record adopted state-only emission-control and compliance-demonstration provisions for priority toxics, plus reporting requirements. Applicability depends on the source category and rule section. ',source_link('https://www.sos.state.co.us/CCR/eDocketDetails.do?trackingNum=2025-00644','Regulation 30 docket'),' · ',source_link('https://www.sos.state.co.us/CCR/eDocketDetails.do?trackingNum=2025-00642','Regulation 24 docket')),
+  tags$li(strong('Health-based standards are a distinct track. '),'The September 2025 rulemaking established chronic benchmark provisions for priority toxics in Regulation 30. HB22-1244 provides for General Assembly approval. The portal does not treat these provisions, OEHHA RELs, or a sensor crossing as an independently enforceable facility emission limit. ',source_link('https://coloradosos.gov/CCR/eDocketDetails.do?trackingNum=2025-00201','Health-based standards docket')),
+  tags$li(strong('Permits and federal requirements. '),'Regulation 3 governs stationary-source permitting; Regulation 8 addresses hazardous air pollutants. Facility Title V permits identify applicable unit-level requirements. ',source_link('https://www.sos.state.co.us/CCR/NumericalCCRDocList.do?agencyID=7&deptID=16','Official AQCC rule index'))),
+ h4('Refinery rulemaking — what is being considered?'),
+ div(class='notice',strong('May 2027 hearing: tentative in the reviewed CDPHE outreach notice. '),'A final hearing notice, daily schedule and party-status deadline have not been verified in this portal. Do not use the dates of earlier outreach meetings as current comment deadlines.'),
+ p('CDPHE’s September 2026 concept discusses refinery operating practices, event investigation, flaring analysis and recovery, fuel-burning equipment testing, and community communication. These are proposed concepts; adopted text may differ.'),
+ tags$table(class='table table-striped',tags$thead(tags$tr(tags$th('Milestone'),tags$th('Status / significance'))),tags$tbody(
+  tags$tr(tags$td('May 2026'),tags$td('Colorado Refinery Report published; technical background for the proposal.')),
+  tags$tr(tags$td('September 2026'),tags$td('Proposed concept released for feedback.')),
+  tags$tr(tags$td('October–December 2026'),tags$td('Earlier outreach meetings and October 30 feedback deadline have passed. The notice planned a December request for rulemaking.')),
+  tags$tr(tags$td('May 2027'),tags$td('Tentative hearing month in CDPHE’s notice; check the AQCC docket for confirmation and participation deadlines.')))),
+ p(source_link('https://myemail.constantcontact.com/New-proposed-rule-concept-for-Colorado-Refinery-rulemaking.html?aid=yo8QsxTBqdY&soid=1102377344625','CDPHE refinery notice and linked report/concept'),' · ',source_link('https://cdphe.colorado.gov/aqcc','AQCC hearings and meeting materials'),' · ',source_link('https://www.sos.state.co.us/CCR/','Secretary of State rules and eDockets')),
+ h4('How residents can use the portal'),
+ p('Save a date range, site, pollutant, measurement method and data-quality flags. Compare nearby sites and winds, then consult facility operating records and the relevant permit condition. A short event can support a question for regulators, but it cannot by itself evaluate a chronic benchmark or prove who emitted the pollutant.'),
+ p('For a hearing, check the official notice for written-comment instructions, public-comment sessions, party-status deadlines and language assistance. These are different participation routes. The portal does not submit comments or subscribe residents to agency updates.'),
+ actionButton('rules_health','Compare health references'),' ',actionButton('rules_facilities','Explore facility evidence'))
+register_regulations<-function(input,output,session){
+ observeEvent(input$rules_health,updateSelectInput(session,'data_view',selected='health'))
+ observeEvent(input$rules_facilities,{updateTabsetPanel(session,'view',selected='Facilities');updateSelectInput(session,'facility_kind',selected='context')})
+}

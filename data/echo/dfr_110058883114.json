@@ -1,0 +1,1098 @@
+{
+"Results":{
+"Message":"Success",
+"MultipleFRSFacilities":{
+}
+,
+"RegistryID":"110058883114",
+"Reports":{
+"HasPollRpt":"N",
+"HasAimRpt":"N",
+"HasBiosolidAnnualRpt":"N",
+"HasBflmRpt":"N"
+}
+,
+"Permits":[
+{
+"Statute":"",
+"EPASystem":"FRS",
+"EPARegion":"08",
+"SourceID":"110058883114",
+"FacilityName":"CHEROKEE CACJ PROJECT",
+"FacilityStreet":"6198 FRANKLIN ST (NEW PLANT)",
+"FacilityCity":"DENVER",
+"FacilityState":"CO",
+"FacilityZip":"80216",
+"FacilityFipsCode":"08001",
+"FacilityCountyName":"Adams County",
+"Universe":"",
+"Areas":null,
+"ExpDate":null,
+"Latitude":"39.81088",
+"Longitude":"-104.96865",
+"IndianCountry":"N",
+"ECHO_Tribal_Land_Flag":"N",
+"SIC":null,
+"NAICS":null,
+"DQURL":null,
+"HdatumDesc":"NAD83",
+"CollectDesc":"ADDRESS MATCHING-HOUSE NUMBER",
+"RefPointDesc":"CENTER OF A FACILITY OR STATION",
+"Scale":null,
+"AccuracyValue":"30",
+"AccuracyScore":"30",
+"HasIcisSsoRpt":"N",
+"HasBioRpt":"N",
+"HasSBERpt":"N",
+"HasBflmRpt":"N",
+"FacilityStatus":null
+}
+,{
+"Statute":"",
+"EPASystem":"ICIS",
+"EPARegion":"08",
+"SourceID":"3601733185",
+"FacilityName":"CHEROKEE STATION - EAST ASH POND",
+"FacilityStreet":"6198 FRANKLIN STREET",
+"FacilityCity":"DENVER",
+"FacilityState":"CO",
+"FacilityZip":"80216",
+"FacilityFipsCode":"08001",
+"FacilityCountyName":"Adams County",
+"Universe":"",
+"Areas":null,
+"ExpDate":null,
+"Latitude":"39.807769",
+"Longitude":"-104.96486",
+"IndianCountry":"N",
+"ECHO_Tribal_Land_Flag":"N",
+"SIC":null,
+"NAICS":null,
+"DQURL":null,
+"HdatumDesc":null,
+"CollectDesc":null,
+"RefPointDesc":null,
+"Scale":null,
+"AccuracyValue":null,
+"AccuracyScore":null,
+"HasIcisSsoRpt":"N",
+"HasBioRpt":"N",
+"HasSBERpt":"N",
+"HasBflmRpt":"N",
+"FacilityStatus":null
+}
+,{
+"Statute":"",
+"EPASystem":"ICIS",
+"EPARegion":"08",
+"SourceID":"3601733192",
+"FacilityName":"CHEROKEE STATION - CENTER ASH POND",
+"FacilityStreet":"6198 FRANKLIN STREET",
+"FacilityCity":"DENVER",
+"FacilityState":"CO",
+"FacilityZip":"80216",
+"FacilityFipsCode":"08001",
+"FacilityCountyName":"Adams County",
+"Universe":"",
+"Areas":null,
+"ExpDate":null,
+"Latitude":"39.807769",
+"Longitude":"-104.96486",
+"IndianCountry":"N",
+"ECHO_Tribal_Land_Flag":"N",
+"SIC":null,
+"NAICS":null,
+"DQURL":null,
+"HdatumDesc":null,
+"CollectDesc":null,
+"RefPointDesc":null,
+"Scale":null,
+"AccuracyValue":null,
+"AccuracyScore":null,
+"HasIcisSsoRpt":"N",
+"HasBioRpt":"N",
+"HasSBERpt":"N",
+"HasBflmRpt":"N",
+"FacilityStatus":null
+}
+,{
+"Statute":"",
+"EPASystem":"ICIS",
+"EPARegion":"08",
+"SourceID":"3601733193",
+"FacilityName":"CHEROKEE STATION - WEST ASH POND",
+"FacilityStreet":"6198 FRANKLIN STREET",
+"FacilityCity":"DENVER",
+"FacilityState":"CO",
+"FacilityZip":"80216",
+"FacilityFipsCode":"08001",
+"FacilityCountyName":"Adams County",
+"Universe":"",
+"Areas":null,
+"ExpDate":null,
+"Latitude":"39.807769",
+"Longitude":"-104.96486",
+"IndianCountry":"N",
+"ECHO_Tribal_Land_Flag":"N",
+"SIC":null,
+"NAICS":null,
+"DQURL":null,
+"HdatumDesc":null,
+"CollectDesc":null,
+"RefPointDesc":null,
+"Scale":null,
+"AccuracyValue":null,
+"AccuracyScore":null,
+"HasIcisSsoRpt":"N",
+"HasBioRpt":"N",
+"HasSBERpt":"N",
+"HasBflmRpt":"N",
+"FacilityStatus":null
+}
+,{
+"Statute":"",
+"EPASystem":"ICIS",
+"EPARegion":"08",
+"SourceID":"3601733194",
+"FacilityName":"CHEROKEE STATION - COOLING TOWER RETENTION POND",
+"FacilityStreet":"6198 FRANKLIN STREET",
+"FacilityCity":"DENVER",
+"FacilityState":"CO",
+"FacilityZip":"80216",
+"FacilityFipsCode":"08001",
+"FacilityCountyName":"Adams County",
+"Universe":"",
+"Areas":null,
+"ExpDate":null,
+"Latitude":"39.807769",
+"Longitude":"-104.96486",
+"IndianCountry":"N",
+"ECHO_Tribal_Land_Flag":"N",
+"SIC":null,
+"NAICS":null,
+"DQURL":null,
+"HdatumDesc":null,
+"CollectDesc":null,
+"RefPointDesc":null,
+"Scale":null,
+"AccuracyValue":null,
+"AccuracyScore":null,
+"HasIcisSsoRpt":"N",
+"HasBioRpt":"N",
+"HasSBERpt":"N",
+"HasBflmRpt":"N",
+"FacilityStatus":null
+}
+,{
+"Statute":"RCRA",
+"EPASystem":"RCRAInfo",
+"EPARegion":"08",
+"SourceID":"COR000232207",
+"FacilityName":"CHEROKEE CACJ PROJECT",
+"FacilityStreet":"6198 FRANKLIN ST (NEW PLANT)",
+"FacilityCity":"DENVER",
+"FacilityState":"CO",
+"FacilityZip":"80216",
+"FacilityFipsCode":"08001",
+"FacilityCountyName":"Adams County",
+"Universe":"Other",
+"Areas":null,
+"ExpDate":null,
+"Latitude":"39.809246",
+"Longitude":"-104.964837",
+"IndianCountry":"N",
+"ECHO_Tribal_Land_Flag":"N",
+"SIC":null,
+"NAICS":"237130",
+"DQURL":null,
+"HdatumDesc":"WGS84",
+"CollectDesc":"Address Geocode",
+"RefPointDesc":null,
+"Scale":null,
+"AccuracyValue":null,
+"AccuracyScore":null,
+"HasIcisSsoRpt":"N",
+"HasBioRpt":"N",
+"HasSBERpt":"N",
+"HasBflmRpt":"N",
+"FacilityStatus":"Inactive (     )"
+}
+]
+,
+"SystemExtractDates":{
+"Dates":[
+{
+"EPASystem":"RCRAInfo",
+"SystemExtractDate":"12/18/2026"
+}
+,{
+"EPASystem":"SDWIS",
+"SystemExtractDate":"10/07/2026"
+}
+]
+}
+,
+"EnforcementComplianceSummaries":{
+"ProgramDates":[
+{
+"Program":"RCRA",
+"StartDate3Yr":"01/01/2024",
+"StartDate5Yr":"12/19/2021",
+"EndDate":"12/31/2026"
+}
+]
+,
+"Summaries":[
+{
+"Statute":"RCRA",
+"Inspections":"4",
+"LastInspection":"11/13/2023",
+"CurrentStatus":"No Violation Identified",
+"QtrsInNC":"0",
+"QtrsInSNC":"0",
+"InformalActions":null,
+"FormalActions":null,
+"Cases":"1",
+"TotalPenalties":null,
+"TotalCasePenalties":"$134,500"
+}
+]
+}
+,
+"NAICS":{
+"Sources":[
+{
+"NAICSCodes":[
+{
+"SourceID":"COR000232207",
+"EPASystem":"RCRAInfo",
+"NAICSCode":"237130",
+"NAICSDesc":"Power and Communication Line and Related Structures Construction"
+}
+]
+}
+]
+}
+,
+"SBEEventTotals":{
+}
+,
+"SIC":{
+}
+,
+"EffluentGuidelines":{
+}
+,
+"InspectionEnforcementSummary":{
+"ProgramDates":[
+{
+"Program":"RCRA",
+"StartDate":"12/19/2021",
+"EndDate":"12/31/2026"
+}
+]
+,
+"Source":[
+{
+"Statute":"RCRA",
+"EPASystem":"RCRAInfo",
+"SourceID":"COR000232207",
+"InspectionCount":"0",
+"DateLastInspection":null,
+"FormalEnfActCount":"0",
+"TotalPenalties":"$0"
+}
+]
+}
+,
+"ComplianceHistory":{
+"ProgramDates":[
+{
+"Program":"RCRA",
+"StartDate":"12/19/2021",
+"EndDate":"12/31/2026"
+}
+]
+,
+"Inspection":[
+{
+"Statute":"RCRA",
+"SourceID":"3601733185",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"04/29/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1734082"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733185",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"01/07/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1721834"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733185",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"General CCR Website Compliance Review, Groundwater Monitoring and Corrective Action, Location Restrictions Document Review",
+"LeadAgency":"EPA",
+"Date":"04/02/2024",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711029"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733185",
+"EPASystem":"ICIS",
+"ActivityType":"Inspection/Evaluation",
+"InspectionType":"CCR Onsite Inspection",
+"LeadAgency":"EPA",
+"Date":"11/13/2023",
+"CMSFlag":"Y",
+"OfficialFlag":"Y",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711031"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733192",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"04/29/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1734079"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733192",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"01/07/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1721832"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733192",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"General CCR Website Compliance Review, Groundwater Monitoring and Corrective Action, Location Restrictions Document Review",
+"LeadAgency":"EPA",
+"Date":"04/02/2024",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711034"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733192",
+"EPASystem":"ICIS",
+"ActivityType":"Inspection/Evaluation",
+"InspectionType":"CCR Onsite Inspection",
+"LeadAgency":"EPA",
+"Date":"11/13/2023",
+"CMSFlag":"Y",
+"OfficialFlag":"Y",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711035"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733193",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"04/29/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1734078"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733193",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"01/07/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1721838"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733193",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"General CCR Website Compliance Review, Groundwater Monitoring and Corrective Action, Location Restrictions Document Review",
+"LeadAgency":"EPA",
+"Date":"04/02/2024",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711036"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733193",
+"EPASystem":"ICIS",
+"ActivityType":"Inspection/Evaluation",
+"InspectionType":"CCR Onsite Inspection",
+"LeadAgency":"EPA",
+"Date":"11/13/2023",
+"CMSFlag":"Y",
+"OfficialFlag":"Y",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711037"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733194",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"04/29/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1734081"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733194",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"Non-Financial Record Review",
+"LeadAgency":"EPA",
+"Date":"01/07/2025",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1721833"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733194",
+"EPASystem":"ICIS",
+"ActivityType":"Offsite Record Review",
+"InspectionType":"General CCR Website Compliance Review, Groundwater Monitoring and Corrective Action, Location Restrictions Document Review",
+"LeadAgency":"EPA",
+"Date":"04/02/2024",
+"CMSFlag":"N",
+"OfficialFlag":"N",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711038"
+}
+,{
+"Statute":"RCRA",
+"SourceID":"3601733194",
+"EPASystem":"ICIS",
+"ActivityType":"Inspection/Evaluation",
+"InspectionType":"CCR Onsite Inspection",
+"LeadAgency":"EPA",
+"Date":"11/13/2023",
+"CMSFlag":"Y",
+"OfficialFlag":"Y",
+"SncFlag":"N",
+"Finding":null,
+"CompMonitorID":"08000F1711039"
+}
+]
+}
+,
+"ComplianceSummary":{
+"ProgramDates":[
+{
+"Program":"RCRA",
+"StartDate":"01/01/2024",
+"EndDate":"12/31/2026"
+}
+]
+,
+"Source":[
+{
+"Statute":"RCRA",
+"SourceID":"COR000232207",
+"CurrentSNC":"No",
+"Description":null,
+"CurrentAsOf":"12/19/2026",
+"QtrsInNC":"0"
+}
+]
+}
+,
+"CWA3YrCompliance":{
+}
+,
+"CWARNCCompliance":{
+}
+,
+"CWA3YrD80D90Counts":{
+}
+,
+"CWAEffluentComplianceEXP":{
+}
+,
+"CWACSComplianceNew":{
+}
+,
+"CWAPSComplianceNew":{
+}
+,
+"CWASECompliance":{
+}
+,
+"CWAEffluentALRExceedencesEXP":{
+}
+,
+"AirCompliance":{
+}
+,
+"BflmCompliance":{
+}
+,
+"RCRACompliance":{
+"Qtr1Start":"01/01/2024",
+"Qtr1End":"03/31/2024",
+"Qtr2Start":"04/01/2024",
+"Qtr2End":"06/30/2024",
+"Qtr3Start":"07/01/2024",
+"Qtr3End":"09/30/2024",
+"Qtr4Start":"10/01/2024",
+"Qtr4End":"12/31/2024",
+"Qtr5Start":"01/01/2025",
+"Qtr5End":"03/31/2025",
+"Qtr6Start":"04/01/2025",
+"Qtr6End":"06/30/2025",
+"Qtr7Start":"07/01/2025",
+"Qtr7End":"09/30/2025",
+"Qtr8Start":"10/01/2025",
+"Qtr8End":"12/31/2025",
+"Qtr9Start":"01/01/2026",
+"Qtr9End":"03/31/2026",
+"Qtr10Start":"04/01/2026",
+"Qtr10End":"06/30/2026",
+"Qtr11Start":"07/01/2026",
+"Qtr11End":"09/30/2026",
+"Qtr12Start":"10/01/2026",
+"Qtr12End":"12/31/2026"
+,
+"Sources":[
+{
+"Status":{
+"SourceID":"COR000232207",
+"Qtr1Status":"No Violation Identified",
+"Qtr2Status":"No Violation Identified",
+"Qtr3Status":"No Violation Identified",
+"Qtr4Status":"No Violation Identified",
+"Qtr5Status":"No Violation Identified",
+"Qtr6Status":"No Violation Identified",
+"Qtr7Status":"No Violation Identified",
+"Qtr8Status":"No Violation Identified",
+"Qtr9Status":"No Violation Identified",
+"Qtr10Status":"No Violation Identified",
+"Qtr11Status":"No Violation Identified",
+"Qtr12Status":"No Violation Identified"
+}
+,
+"Evaluations":[
+]
+,
+"Violations":[
+]
+}
+]
+}
+,
+"SDWISCompliance":{
+}
+,
+"Watersheds":{
+}
+,
+"AssessedWaters":{
+}
+,
+"Notices":{
+"ProgramDates":[
+{
+"Program":"RCRA / 4005A",
+"StartDate":null,
+"EndDate":null
+}
+]
+,
+"Notice":[
+{
+"Statute":"RCRA / 4005A",
+"EPASystem":"ICIS",
+"SourceID":"3601733185",
+"ActionType":"Notice of Violation",
+"LeadAgency":"EPA",
+"NoticeDate":"05/07/2024",
+"EnfIdentifier":"08-200258462",
+"OfficialFlag":"Y"
+}
+,{
+"Statute":"RCRA / 4005A",
+"EPASystem":"ICIS",
+"SourceID":"3601733192",
+"ActionType":"Notice of Violation",
+"LeadAgency":"EPA",
+"NoticeDate":"05/07/2024",
+"EnfIdentifier":"08-200258462",
+"OfficialFlag":"Y"
+}
+,{
+"Statute":"RCRA / 4005A",
+"EPASystem":"ICIS",
+"SourceID":"3601733193",
+"ActionType":"Notice of Violation",
+"LeadAgency":"EPA",
+"NoticeDate":"05/07/2024",
+"EnfIdentifier":"08-200258462",
+"OfficialFlag":"Y"
+}
+,{
+"Statute":"RCRA / 4005A",
+"EPASystem":"ICIS",
+"SourceID":"3601733194",
+"ActionType":"Notice of Violation",
+"LeadAgency":"EPA",
+"NoticeDate":"05/07/2024",
+"EnfIdentifier":"08-200258462",
+"OfficialFlag":"Y"
+}
+]
+}
+,
+"FormalActions":{
+}
+,
+"ICISFormalActions":{
+"ProgramDates":[
+{
+"Program":"RCRA",
+"StartDate":"12/19/2021",
+"EndDate":"12/31/2026"
+}
+]
+,
+"Action":[
+{
+"StatuteCode":"RCRA",
+"LawSectionCode":"CCR",
+"CaseID":"08-2024-0232",
+"ActivityName":"Cherokee Station",
+"LeadAgency":"EPA",
+"CaseType":"Administrative - Formal",
+"CaseName":"Cherokee Station",
+"IssueDate":"09/30/2024",
+"NumberSettlements":"1",
+"TotalCostRecovery":"$0",
+"SettlementDate":"09/30/2024",
+"LatestSettlementEnteredDate":"09/30/2024",
+"FederalPenalty":"$134,500",
+"StateLocalPenalty":"$0",
+"SepCost":"$0",
+"CompActionCost":"$900,000"
+}
+]
+}
+,
+"CaseFormalActions":{
+"ProgramDates":[
+{
+"Program":"RCRA",
+"StartDate":"12/19/2021",
+"EndDate":"12/31/2026"
+}
+]
+,
+"Action":[
+{
+"DataSource":"I",
+"StatuteCode":"RCRA",
+"LawSectionCode":"CCR",
+"CaseID":"08-2024-0232",
+"ActivityID":"3604121543",
+"EPASystem":"ICIS",
+"SourceID":"ICIS/3601733193",
+"ActivityName":"Cherokee Station",
+"LeadAgency":"EPA",
+"CaseType":"Administrative - Formal",
+"CaseName":"Cherokee Station",
+"IssueDate":"09/30/2024",
+"NumberSettlements":"1",
+"Settlements":{
+"Settlement":[
+{
+"TotalCostRecovery":"$0",
+"SettlementDate":"09/30/2024",
+"FederalPenalty":"$134,500",
+"StateLocalPenalty":"$0",
+"PenaltyAmountCollected":null,
+"SepCost":"$0",
+"CompActionCost":"$900,000"
+}
+]
+}
+}
+,{
+"DataSource":"I",
+"StatuteCode":"RCRA",
+"LawSectionCode":"CCR",
+"CaseID":"08-2024-0232",
+"ActivityID":"3604121543",
+"EPASystem":"ICIS",
+"SourceID":"ICIS/3601733185",
+"ActivityName":"Cherokee Station",
+"LeadAgency":"EPA",
+"CaseType":"Administrative - Formal",
+"CaseName":"Cherokee Station",
+"IssueDate":"09/30/2024",
+"NumberSettlements":"1",
+"Settlements":{
+"Settlement":[
+{
+"TotalCostRecovery":"$0",
+"SettlementDate":"09/30/2024",
+"FederalPenalty":"$134,500",
+"StateLocalPenalty":"$0",
+"PenaltyAmountCollected":null,
+"SepCost":"$0",
+"CompActionCost":"$900,000"
+}
+]
+}
+}
+,{
+"DataSource":"I",
+"StatuteCode":"RCRA",
+"LawSectionCode":"CCR",
+"CaseID":"08-2024-0232",
+"ActivityID":"3604121543",
+"EPASystem":"ICIS",
+"SourceID":"ICIS/3601733192",
+"ActivityName":"Cherokee Station",
+"LeadAgency":"EPA",
+"CaseType":"Administrative - Formal",
+"CaseName":"Cherokee Station",
+"IssueDate":"09/30/2024",
+"NumberSettlements":"1",
+"Settlements":{
+"Settlement":[
+{
+"TotalCostRecovery":"$0",
+"SettlementDate":"09/30/2024",
+"FederalPenalty":"$134,500",
+"StateLocalPenalty":"$0",
+"PenaltyAmountCollected":null,
+"SepCost":"$0",
+"CompActionCost":"$900,000"
+}
+]
+}
+}
+,{
+"DataSource":"I",
+"StatuteCode":"RCRA",
+"LawSectionCode":"CCR",
+"CaseID":"08-2024-0232",
+"ActivityID":"3604121543",
+"EPASystem":"ICIS",
+"SourceID":"ICIS/3601733194",
+"ActivityName":"Cherokee Station",
+"LeadAgency":"EPA",
+"CaseType":"Administrative - Formal",
+"CaseName":"Cherokee Station",
+"IssueDate":"09/30/2024",
+"NumberSettlements":"1",
+"Settlements":{
+"Settlement":[
+{
+"TotalCostRecovery":"$0",
+"SettlementDate":"09/30/2024",
+"FederalPenalty":"$134,500",
+"StateLocalPenalty":"$0",
+"PenaltyAmountCollected":null,
+"SepCost":"$0",
+"CompActionCost":"$900,000"
+}
+]
+}
+}
+]
+}
+,
+"TRIHistory":{
+}
+,
+"TRIReleases":{
+}
+,
+"DmrPollLoads":{
+}
+,
+"RCRAWasteHistory":{
+}
+,
+"AirQuality":{
+"Ozone8hr1997Area":null,
+"Ozone8hr2008Area":"Denver-Boulder-Greeley-Ft. Collins-Loveland CO",
+"Ozone8hr2015Area":"Denver Metro/North Front Range CO",
+"Lead1978Area":null,
+"Lead2008Area":null,
+"CarbonMonoxide1971Area":"Denver-Boulder Area CO",
+"NitrogenDioxide1971Area":null,
+"SulfurDioxide1971Area":null,
+"SulfurDioxide2010Area":null,
+"ParticulateMatter1987Area":"Adams, Denver, and Boulder Counties; Denver Metropolitan area CO",
+"ParticulateMatter1997Area":null,
+"ParticulateMatter2006Area":null,
+"ParticulateMatter2012Area":null
+}
+,
+"AirQualityNAAs":{
+"AirQualityNAA":[
+{
+"Pollutant":"Ozone",
+"WithinNAStatusArea":"Yes",
+"NAStatusStandards":"8-Hour Ozone (2008); 8-Hour Ozone (2015)",
+"WithinMaintStatusArea":"Yes",
+"MaintStatusStandards":"1-Hour Ozone (1979)"
+}
+,{
+"Pollutant":"Lead",
+"WithinNAStatusArea":"No",
+"NAStatusStandards":null,
+"WithinMaintStatusArea":"No",
+"MaintStatusStandards":null
+}
+,{
+"Pollutant":"Particulate Matter",
+"WithinNAStatusArea":"No",
+"NAStatusStandards":null,
+"WithinMaintStatusArea":"Yes",
+"MaintStatusStandards":"PM-10 (1987)"
+}
+,{
+"Pollutant":"Carbon Monoxide",
+"WithinNAStatusArea":"No",
+"NAStatusStandards":null,
+"WithinMaintStatusArea":"Yes",
+"MaintStatusStandards":"Carbon Monoxide (1971)"
+}
+,{
+"Pollutant":"Sulfur Dioxide",
+"WithinNAStatusArea":"No",
+"NAStatusStandards":null,
+"WithinMaintStatusArea":"No",
+"MaintStatusStandards":null
+}
+]
+}
+,
+"SiteVisits":{
+}
+,
+"SanitarySurveys":{
+}
+,
+"ViolationsEnforcementActions":{
+}
+,
+"LeadAndCopperRule5Yr":{
+}
+,
+"Tribes":[
+]
+,
+"WebFireDocuments":[
+]
+,
+"CAEDDocuments":[
+]
+,
+"SpatialMetadata":{
+"RegistryID":"110058883114",
+"Latitude83":"39.81088",
+"Longitude83":"-104.96865",
+"CollectionMethod":"ADDRESS MATCHING-HOUSE NUMBER",
+"ReferencePoint":"CENTER OF A FACILITY OR STATION",
+"CalculatedAccuracy":"30 Meters",
+"CoordinateSourceSystem":"FRS",
+"CoordinateSourceSystemId":"110058883114"
+}
+,
+"ACS2024Demographics":{
+"Radius":"1",
+"CenterLatitude":"39.81088",
+"CenterLongitude":"-104.96865",
+"TotalAreaSQMiles":"3.14 sq.mi.",
+"LandArea":"95%",
+"WaterArea":"5%",
+"PopulationDensity":"253/sq.mi.",
+"PercentMinority":"67%",
+"Households":"302",
+"HousingUnits":"365",
+"HouseholdsPublicAssistance":"4",
+"PersonsBelowPovertyLevel":"76",
+"PercentBelowPovertyLevel":"11%",
+"PersonsBelowLowIncomeLevel":"251",
+"PercentBelowLowIncomeLevel":"35%",
+"ACSPopulation":"754",
+"ACSPovertyBasis":"708",
+"PercentPeopleOfColor":"67%",
+"White":"446 (59%)",
+"AfricanAmerican":"11 (1%)",
+"HispanicOrigin":"453 (60%)",
+"Asian":"10 (1%)",
+"HawaiinPacificIslander":"1 (0%)",
+"AmericanIndian":"7 (1%)",
+"OtherMultiracial":"103 (14%)",
+"Child":"39 (5%)",
+"Minors":"159 (21%)",
+"Adults":"596 (79%)",
+"Seniors":"121 (16%)",
+"Less9thGrade":"55 (10.56%)",
+"Grades9to12":"120 (23.03%)",
+"HSDiploma":"109 (20.92%)",
+"SomeCollege":"70 (13.44%)",
+"BSBA":"137 (26.3%)",
+"IncomeLess15k":"51 (16.89%)",
+"Income15to25k":"38 (12.58%)",
+"Income25to50k":"31 (10.26%)",
+"Income50to75k":"45 (14.9%)",
+"Income75kPlus":"137 (45.36%)"
+}
+,
+"SABACSDemographics":{
+}
+,
+"MinorTTDemographics":{
+}
+,
+"AWSDocs":{
+}
+,
+"Industries":"Heavy and Civil Engineering Construction",
+"MapOutput":{
+"IconBaseURL":"https://echo.epa.gov/themes/custom/echo/images/map/",
+"PopUpBaseURL":"https://echodata.epa.gov/echo/echo_rest_services.pop_up?p_id=",
+"CenterLatitude":"39.81088",
+"CenterLongitude":"-104.96865",
+"LocationalDataSource":"FRS",
+"EstimatedAccuracyMeters":"30",
+"ReferencePoint":"CENTER OF A FACILITY OR STATION",
+"MapData":[
+{
+"LAT":"39.80914",
+"LON":"-104.97219",
+"ICON":"CAA-IC-MN-N.png",
+"TYPE":"Facility",
+"NAME":"ANHEUSER-BUSCH, LLC",
+"PUV":"110038638891"
+}
+,{
+"LAT":"39.80914",
+"LON":"-104.97219",
+"ICON":"MULT-IC-MN-N.png",
+"TYPE":"Facility",
+"NAME":"RYDER TRUCK RENTAL",
+"PUV":"110000738550"
+}
+,{
+"LAT":"39.810833",
+"LON":"-104.970556",
+"ICON":"NONE-UNK-MN-N.png",
+"TYPE":"Facility",
+"NAME":"ANHEUSER BUSCH SALES DENVER",
+"PUV":"3400034056"
+}
+,{
+"LAT":"39.80911",
+"LON":"-104.96973",
+"ICON":"RCRA-IC-MN-N.png",
+"TYPE":"Facility",
+"NAME":"INDUSTRIAL LABORATORIES CO",
+"PUV":"110002962152"
+}
+,{
+"LAT":"39.81088",
+"LON":"-104.96865",
+"ICON":"CAA-IC-MN-N.png",
+"TYPE":"Facility",
+"NAME":"SON HAUL  INC  - CHEROKEE",
+"PUV":"110002459321"
+}
+,{
+"LAT":"39.81088",
+"LON":"-104.96865",
+"ICON":"CWA-IC-MN-N.png",
+"TYPE":"Facility",
+"NAME":"CHEROKEE",
+"PUV":"110070205036"
+}
+,{
+"LAT":"39.81088",
+"LON":"-104.96865",
+"ICON":"RCRA-IC-MN-4.png",
+"TYPE":"Facility",
+"NAME":"CHEROKEE CACJ PROJECT",
+"PUV":"110058883114"
+}
+,{
+"LAT":"39.81246",
+"LON":"-104.96864",
+"ICON":"NONE-UNK-MN-N.png",
+"TYPE":"Facility",
+"NAME":"C & C KITCHENS INC",
+"PUV":"110055490428"
+}
+]
+}
+}
+}

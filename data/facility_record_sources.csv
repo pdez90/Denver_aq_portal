@@ -1,0 +1,6 @@
+registry_id,source_url,retrieved_utc,sha256
+110000466638,https://echodata.epa.gov/echo/dfr_rest_services.get_dfr?output=JSON&p_id=110000466638,2026-12-31T04:57:50.794717+00:00,bb59352b20e0eae7983a6f5c8693dd7139f34aba1febf63c249e1935c10afdac
+110000859679,https://echodata.epa.gov/echo/dfr_rest_services.get_dfr?output=JSON&p_id=110000859679,2026-12-31T04:57:50.795456+00:00,94a69e7f8ba61828def34afe5c3d5b44645292ea55968c9807a479cbb8b787e9
+110058883114,https://echodata.epa.gov/echo/dfr_rest_services.get_dfr?output=JSON&p_id=110058883114,2026-12-31T04:57:50.796126+00:00,e3f250544a4594b1d5421f72097973914e0ba0ade19fd66c1c7fa687648ac0de
+110032913024,https://echodata.epa.gov/echo/dfr_rest_services.get_dfr?output=JSON&p_id=110032913024,2026-12-31T04:57:50.795811+00:00,de07fae98746d279fc898faa91f20590a7e85ef603f84465085647e948ec3f60
+110000467600,https://echodata.epa.gov/echo/dfr_rest_services.get_dfr?output=JSON&p_id=110000467600,2026-12-31T04:57:50.795105+00:00,52709904c63a61a1a8ff69119848cca9024b1e5f3f06c121971b0e104836c39a
