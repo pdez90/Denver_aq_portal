@@ -37,7 +37,7 @@ ui <- fluidPage(
  .metric strong{display:block;color:#086c61;font-size:32px}.metric span{font-size:14px}
  a{color:#00675e}.nav-tabs>li.active>a{font-weight:bold;color:#103c46}
  .table{font-size:14px} .table th{white-space:nowrap}.btn{border-radius:7px;white-space:normal;max-width:100%}
- .linked-view{display:grid;grid-template-columns:42% 58%}.linked-view>div{width:100%;float:none}@media(max-width:650px){.linked-view{grid-template-columns:100%}}
+ .linked-view{display:grid;grid-template-columns:42% 58%}.linked-view::before,.linked-view::after{display:none}.linked-view>div{width:100%;float:none}@media(max-width:650px){.linked-view{grid-template-columns:100%}}
  .notice{padding:12px 16px;background:#fff0d5;border-left:4px solid #ba6c22}
  "))),
  div(class="hero",div(class="labeltop","DENVER AIR QUALITY OBSERVATORY  /  RESEARCH PROTOTYPE"),h1("Air quality across Denver"),
