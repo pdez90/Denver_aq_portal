@@ -36,6 +36,7 @@ source("R/facilities.R",local=TRUE)
 source("R/facility_context.R",local=TRUE)
 source("R/regulations.R",local=TRUE)
 source("R/satellite.R",local=TRUE)
+source("R/findings.R",local=TRUE)
 source("R/portal.R",local=TRUE)
 ui <- fluidPage(
  title = "Denver Air Quality Observatory | Priyanka",
@@ -53,24 +54,18 @@ ui <- fluidPage(
  .cluster-count{background:#edf3f5;border:2px solid #526b77;color:#153846;border-radius:10px;text-align:center;font:12px/17px system-ui;padding:3px;box-shadow:0 1px 4px #8899a0}.cluster-count strong{font-size:16px}.neutral-cluster{background:transparent}
  details>summary{cursor:pointer;color:#00675e;font-weight:600;margin:4px 0}details>summary::before{content:'+ ';display:inline-block;width:1em}details[open]>summary::before{content:'− '}details>summary:focus-visible{outline:2px solid #087f78;outline-offset:3px}
  .facility-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.section-intro{margin:18px 0 14px}
+ .hero{padding:14px 24px;margin-bottom:10px}.hero h1{font-size:30px;margin:5px 0}.hero p{margin:0}
+ .home-metrics .metric{padding:8px 12px;margin:8px 0}.home-metrics .metric strong{font-size:25px}.home-metrics{gap:8px}
+ .quick-questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:14px 0}.quick-questions .btn{text-align:left;padding:12px}
+ .coverage-strip{font-size:13px;margin:8px 0;color:#47606a}.home-map .cardbox{margin-top:6px;padding-top:12px}.home-map h3{font-size:18px}
+ #portal-loading{position:fixed;right:18px;bottom:18px;z-index:9999;background:#103c46;color:white;padding:12px 18px;border-radius:8px;box-shadow:0 2px 8px #aaa}
+ .finding-lead{font-size:18px;border-left:4px solid #087f78;padding:12px 16px;background:#eff8f4}.muted{font-size:13px;color:#47606a}
  .notice{padding:12px 16px;background:#fff0d5;border-left:4px solid #ba6c22}
  "))),
- div(class="hero",div(class="labeltop","DENVER AIR QUALITY OBSERVATORY  /  RESEARCH PROTOTYPE"),h1("Air quality across Denver"),
- p(style="color:#a2e4cc", "Created and maintained by Priyanka • Independent research resource"),
- "Explore saved air-quality measurements from Denver and nearby Commerce City. Available dates vary by source, and the portal does not update continuously. For current conditions, see ",
- tags$a(href="https://www.airnow.gov/",style="color:#a2e4cc", "AirNow"),"."),
- card(h3("Start here"),
- p("Begin with Explore to find a monitor and see how its readings change over time. Choose a pollutant and dates, then use Compare to look at another site or Events to investigate high readings."),
- tags$details(tags$summary("Find the right section for your question"),
- p(strong("Explore. "),"Find measurements on the map, follow a mobile monitoring route, or browse laboratory samples from fixed sites."),
- p(strong("Compare. "),"Look at two sites, check whether several sites rise together, or compare available ground measurements with NCAR model estimates."),
- p(strong("Events. "),"Find readings above a chosen threshold, examine their timing and wind conditions, and check whether several pollutants rose together."),
- p(strong("Facilities. "),"Choose Suncor, Phillips 66, Sinclair/Holly, or Cherokee to explore monitoring, nearby sites, plans, permits, enforcement records, and satellite observations."),
- p(strong("Data & methods. "),"Check which dates and pollutants are available, read about health references and Colorado rules, and download the data.")),
- tags$details(tags$summary("A few terms used throughout the portal"),
- p("A network is a group of monitors. CCND is the Commerce City–North Denver network around Suncor; Love My Air is a separate community monitoring network. CDPHE is the Colorado Department of Public Health and Environment."),
- p("A concentration describes how much of a pollutant is in the air. AQI, the Air Quality Index, expresses air quality on an index scale. Stack emissions describe the amount released from a facility. These measures have different units and cannot be treated as interchangeable."),
- p("Coverage tells you which readings are available. A blank chart may mean that the selected dates or pollutant are missing from the saved data. It does not mean that the air was clean."))),
+ div(class="hero",div(class="labeltop","INDEPENDENT RESEARCH • PRIYANKA"),h1("Denver Air Quality Observatory"),
+ p("Understanding air pollution across Denver and Commerce City.")),
+ div(id="portal-loading",role="status",`aria-live`="polite","Loading saved measurements and maps…"),
+ tags$script(HTML("$(document).on('shiny:idle',function(){$('#portal-loading').hide();}).on('shiny:busy',function(){$('#portal-loading').show().text('Updating the selected measurements…');}).on('shiny:disconnected',function(){$('#portal-loading').show().text('Connection lost. Reload this page to reconnect.');});")),
  portal_navigation(
  master_ui, unusual_ui,
  tabPanel("Monitor map",
@@ -122,6 +117,7 @@ server <- function(input,output,session){
  register_facility_context(input,output,session)
  register_regulations(input,output,session)
  register_satellite(input,output,session)
+ register_findings(input,output,session)
  register_portal(input,output,session)
  register_cdphe(input,output,session)
  register_correlation(input,output,session)

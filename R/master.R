@@ -1,21 +1,31 @@
 master_daily<-readRDS("data/master_daily.rds")
 master_networks<-unique(master_daily$network)
 master_colors<-c("CCND"="#087f78","CDPHE mobile (approx. 100 m cells)"="#7c52a1","CDPHE stationary"="#bc6328","Facility fenceline"="#276ea1","Love My Air"="#8a6e36")[master_networks]
+home_questions<-div(class="quick-questions",
+ actionButton("home_near","What has been measured near my home?"),
+ actionButton("home_compare","How do nearby monitors compare?"),
+ actionButton("home_events","When were readings unusually high?"),
+ actionButton("home_facilities","What happened near an industrial facility?"),
+ actionButton("home_coverage","Where do we have monitoring gaps?"),
+ actionButton("home_download","Where can I download the data?"))
 master_ui<-tabPanel("Master map",card(
- h3("Explore measurements across networks"),
- p("Choose your dates and a pollutant, then select the networks you want to see. Click a map marker or search for a location below the map to open its readings. Choose Compare selected site when you are ready to compare a fixed monitor with another site."),
- fluidRow(column(5,dateRangeInput("master_dates","Reporting dates",start="2025-01-01",end="2026-12-30",min="2025-01-01",max="2026-12-30")),
- column(4,selectInput("master_pollutant","Pollutant",c("All parameters",sort(unique(master_daily$pollutant))))),
+ fluidRow(column(5,dateRangeInput("master_dates","Reporting dates",start=min(master_daily$date[master_daily$network=="CCND"]),end=max(master_daily$date[master_daily$network=="CCND"]),min=min(master_daily$date),max=max(master_daily$date))),
+ column(4,selectInput("master_pollutant","Pollutant",c("All parameters",sort(unique(master_daily$pollutant))),selected="PM2.5")),
  column(3,actionButton("master_compare","Compare selected site"))),
- div(class="notice","The numbers on grouped map markers tell you how many locations are grouped there. They are not pollution readings or health-risk scores. Zoom in to separate the markers. Each location summarizes the records available during your chosen period, so different sites may cover different dates."),
+
+ leafletOutput("master_map",height="380px"),
  checkboxGroupInput("master_networks","Networks",choices=master_networks,selected=master_networks,inline=TRUE),
- leafletOutput("master_map",height="450px"),textOutput("master_count"),
+ uiOutput("home_archive_dates"),
+ p(class="muted","Colors identify networks. Numbers on grouped markers count locations, not pollution levels. The starting example shows CCND PM2.5; change the pollutant and dates to explore other measurements."),
+ home_questions,
+ tags$details(tags$summary("How to use the map"),p("Choose dates and a pollutant, then select a marker or search for a site below. Compare selected site opens its comparison with a nearby monitor. Zoom in to separate grouped locations. An empty selection means no matching records, not clean air.")),
+ textOutput("master_count"),
  selectizeInput("master_location","Selected location — click a marker or search",NULL),
  p("To see a chart, select one pollutant rather than All parameters. If no readings appear, check the coverage table below and try dates with available data."),
- selectInput("master_average","How should readings be shown?",c("Native records for fixed sites"="native","Daily summaries"="daily")),
+ selectInput("master_average","How should readings be shown?",c("Original measurement intervals"="native","Daily summaries"="daily")),
  textOutput("master_detail_status"),conditionalPanel("input.master_pollutant != 'All parameters'",plotOutput("master_series",height="280px"),
  downloadButton("master_site_export","Download selected location records")),
- h3("Available coverage in this selection"),tableOutput("master_coverage"),
+ h3("Available coverage in this selection"),tableOutput("master_coverage"),p("Source records count pollutant entries, not independent samples. Numeric values used are the values eligible for numeric summaries under each source’s screening rules. Below-detection fenceline records remain in source counts; see the full breakdown in Data & methods."),
  downloadButton("master_export","Download selected daily spatial summaries"),
  tags$details(tags$summary("What these map summaries represent"),
  p("Fixed monitors retain their source coordinates. Mobile observations are grouped into rounded 0.001-degree cells (approximately 100 m), with questionable GPS omitted. Fenceline markers are instrument locations, not beam footprints. Overlapping co-located markers are clustered; zoom and select a cluster to inspect individual records."),
@@ -37,7 +47,7 @@ register_master<-function(input,output,session){
   x<-get_series(id);x<-x[x$date>=as.character(input$master_dates[1])&x$date<=as.character(input$master_dates[2]),];return(x)
  };d$value<-ifelse(d$numeric_records>0,d$value_sum/d$numeric_records,NA_real_);d$time<-paste(d$date,"00:00:00");d})
  output$master_detail_status<-renderText({d<-selected_rows();if(!nrow(d))return("No selected location.");if(input$master_pollutant=="All parameters")return("Choose one pollutant to show a time series with consistent units.");paste(d$location[1],"·",d$pollutant[1],"·",d$unit[1],". Daily summaries average screened numeric values; fenceline values exclude non-detects. Mobile cells reflect intermittent visits, not continuous sampling.")})
- output$master_series<-renderPlot({validate(need(input$master_pollutant!="All parameters","Choose a single pollutant to display the selected location’s time series."));d<-detail();validate(need(nrow(d)>0&&any(is.finite(d$value)),"No screened numeric values in this selection."));par(mar=c(4,4.5,1,1));plot(as.POSIXct(d$time,tz="UTC"),d$value,type="o",pch=16,cex=.4,col="#087f78",xlab="UTC for hourly records; source date for daily summaries",ylab=paste(d$pollutant[1],d$unit[1]),bty="l")})
+ output$master_series<-renderPlot({validate(need(input$master_pollutant!="All parameters","Choose a single pollutant to display the selected location’s time series."));d<-detail();validate(need(nrow(d)>0&&any(is.finite(d$value)),"No screened numeric values in this selection."));par(mar=c(4,4.5,1,1));plot(as.POSIXct(d$time,tz="UTC"),d$value,type="o",pch=16,cex=.85,col="#087f78",xlab="UTC for hourly records; source date for daily summaries",ylab=paste(d$pollutant[1],d$unit[1]),bty="l")})
  output$master_site_export<-downloadHandler(function()"selected_location.csv",function(file)write.csv(detail(),file,row.names=FALSE,na=""))
  observeEvent(input$master_compare,{id<-selected_id();if(!length(id)||is.na(id)){showNotification("Select one pollutant and a fixed site first. Mobile cells do not have a continuous fixed-site history.",type="warning");return()};d<-series_catalog[series_catalog$id==id,];updateTabsetPanel(session,"view",selected="Compare");updateRadioButtons(session,"compare_view",selected="sites");set_comparison_site(input,session,"a",id);peers<-series_catalog[series_catalog$id!=id & series_catalog$pollutant==d$pollutant & series_catalog$unit==d$unit & series_catalog$valid>0,];if(nrow(peers)){peers$km<-haversine_km(d$lat,d$lon,peers$lat,peers$lon);peer<-peers[which.min(peers$km),];set_comparison_site(input,session,"b",peer$id);updateSelectInput(session,"cmp_interval",selected=if(d$interval=="daily"||peer$interval=="daily")"daily" else "hourly")};updateDateRangeInput(session,"cmp_dates",start=input$master_dates[1],end=input$master_dates[2])})
  output$master_map<-renderLeaflet({
@@ -66,7 +76,7 @@ register_master<-function(input,output,session){
  output$master_coverage<-renderTable({
   d<-selected()
   if(!nrow(d))return(data.frame(message="No records match these filters."))
-  do.call(rbind,lapply(split(d,d$network),function(x)data.frame(network=x$network[1],first_date=min(x$date),last_date=max(x$date),locations_or_cells=length(unique(x$location)),source_parameter_records=sum(x$records),screened_numeric=sum(x$numeric_records))))
+  do.call(rbind,lapply(split(d,d$network),function(x)data.frame(Network=x$network[1],`First date`=min(x$date),`Latest record`=max(x$date),`Locations / route cells`=length(unique(x$location)),`Source records`=sum(x$records),`Numeric values used`=sum(x$numeric_records),check.names=FALSE)))
  },digits=0)
  output$master_export<-downloadHandler(function()"master_map_daily_spatial_summaries.csv",function(file)write.csv(selected(),file,row.names=FALSE,na=""))
 }

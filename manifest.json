@@ -1881,7 +1881,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "0d59535d876bc7d8eafd98f886ed2380"
+      "checksum": "6fa35d666d41873c643f5ad9533d5ead"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
@@ -2049,7 +2049,7 @@
       "checksum": "bca2ae5391f1b89610b3fea53bd5fca2"
     },
     "R/event_screen.R": {
-      "checksum": "ecaa2ef69aba409704827074cb7cfc96"
+      "checksum": "4b012651fbf14547dd5be39129088a6e"
     },
     "R/facilities.R": {
       "checksum": "daa229cd135d2e4b14a6f2de1a0dccf3"
@@ -2060,11 +2060,14 @@
     "R/fenceline.R": {
       "checksum": "9db4c3ca6e4055e2f8e8f679ea2a5b68"
     },
+    "R/findings.R": {
+      "checksum": "90a5d1fcd0a335b8a686d45664f8c0e0"
+    },
     "R/health.R": {
       "checksum": "1f802b799257063e54101bf62bd524d6"
     },
     "R/master.R": {
-      "checksum": "23eebc97f36e664c93cbf6f5be423d9e"
+      "checksum": "715ece5f5a7c950c47731bcd28074205"
     },
     "R/model_comparison.R": {
       "checksum": "f116be4ec9c22f2a65072682e0bd9317"
@@ -2076,7 +2079,7 @@
       "checksum": "f09e28e747bc58a0815d6fae3394f597"
     },
     "R/portal.R": {
-      "checksum": "7277c9edf41857cbb42403845d5c983a"
+      "checksum": "f9331c06fd608a20e47c7369c98a1be3"
     },
     "R/regulations.R": {
       "checksum": "44b49dd136891e7a202c164bdd268fb8"

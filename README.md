@@ -20,9 +20,19 @@ Health screening uses a **daily PM2.5 reference of 35 µg/m³** with at least 18
 
 Statistical k-SD/MAD flags are not proof of a plume or local-source contribution. Background can vary with hour, weather and season; pollution distributions are skewed and autocorrelated. Wind-sector analysis, upwind references, instrument QA, sustained episodes and meteorological normalization are appropriate next extensions, but are not implemented source attribution.
 
+## Automatic findings and archive counts
+
+Explore → **Automatic findings** recomputes the latest available 7 or 30 days separately for each hourly network. Each site's 95th-percentile threshold uses the preceding 30 days, requiring 72 valid readings across three dates. The page reports episodes, exact-UTC coincidences at multiple sites and across pollutants at one site, fixed-peer median departures, and gaps between imported readings. It ranks episode peaks only within a selected network/pollutant/unit group. Opening an episode retains its analysis window and baseline settings in Events. Readings and settings can be downloaded.
+
+Insufficient baselines remain **not assessed**, including the current Love My Air latest-week screen. Fenceline censored daily summaries, intermittent stationary samples and mobile measurements are not forced into an hourly event screen. Facility notification matching is not assessed because no notification archive is loaded. Gaps are not confirmed outages. Shared patterns and peer differences are exploratory and do not identify sources or quantify a regional contribution.
+
+The homepage metrics are derived from `master_daily.rds`: 5,171,601 source pollutant records, 2,953 distinct rounded mobile geographic cells, 55 fixed/fenceline locations (not deduplicated for colocation), and five monitoring categories. The earlier 5,753 mobile count represents route/instrument cells, including repeated coordinates. The fenceline audit reconciles 2,901,807 source records into 40,664 detected numeric values (1.40%), 2,798,854 below detection (96.45%), and 62,289 missing/other flags (2.15%). Non-detects are retained in coverage, not changed to zero. Data & methods shows this breakdown and a daily/path download.
+
+The About section includes citation guidance, repository issue contact and a Spanish quick-start guide. Scientific controls and results remain in English. Demographic and cumulative-burden layers, neighborhood monitoring-equity rankings, new satellite imports and notification archives remain future work; this update focuses on interpreting existing datasets.
+
 ## Facility evidence, health references and rules
 
-The Start here guide explains the five sections and common terms. Facilities opens on its map and nearby monitors, with direct buttons for enforcement, permits and air toxics rules. The Compare with selector accepts any nearby fixed-site pollutant; different pollutants or units display an exploratory warning and retain separate scales when opened in Compare. Both selected series and dates carry into that view.
+The map-first homepage provides six question shortcuts; expandable help and the About section explain the sections and common terms. Facilities opens on its map and nearby monitors, with direct buttons for enforcement, permits and air toxics rules. The Compare with selector accepts any nearby fixed-site pollutant; different pollutants or units display an exploratory warning and retain separate scales when opened in Compare. Both selected series and dates carry into that view.
 
 Facilities → **Map, plans and nearby measurements** links an EPA registry-point map to a nearby fixed-site time series and carries its selected dates into Compare or Events. Layouts link to Suncor's Q1 2026 report and the Phillips 66 / Holly monitoring plans. A current Cherokee site plan is not loaded; its EPA reference location and CEMS remain available. Coordinates do not represent verified facility boundaries or individual stacks.
 
