@@ -12,8 +12,8 @@ master_ui<-tabPanel("Master map",card(
  leafletOutput("master_map",height="450px"),textOutput("master_count"),
  selectizeInput("master_location","Selected location — click a marker or search",NULL),
  selectInput("master_average","Time-series detail",c("Native records for fixed sites"="native","Daily summaries"="daily")),
- textOutput("master_detail_status"),plotOutput("master_series",height="280px"),
- downloadButton("master_site_export","Download selected location records"),
+ textOutput("master_detail_status"),conditionalPanel("input.master_pollutant != 'All parameters'",plotOutput("master_series",height="280px"),
+ downloadButton("master_site_export","Download selected location records")),
  h3("Available coverage in this selection"),tableOutput("master_coverage"),
  downloadButton("master_export","Download selected daily spatial summaries"),
  tags$details(tags$summary("What these map summaries represent"),
@@ -54,6 +54,8 @@ register_master<-function(input,output,session){
    },character(1))
    list(id=paste(z$network[1],z$location[1],sep="|"),lat=z$lat[1],lon=z$lon[1],network=z$network[1],popup=paste0("<strong>",htmltools::htmlEscape(z$location[1]),"</strong><br>",htmltools::htmlEscape(z$network[1]),"<br>",min(z$date)," to ",max(z$date),"<br>",paste(rows,collapse="<br>")))
   })
+  # Leaflet expects arrays: named vectors serialize to objects and duplicate layer IDs.
+  names(dots)<-NULL
   m|>addCircleMarkers(lng=vapply(dots,`[[`,numeric(1),"lon"),lat=vapply(dots,`[[`,numeric(1),"lat"),
    color=unname(master_colors[vapply(dots,`[[`,character(1),"network")]),radius=6,fillOpacity=.75,weight=1,
    popup=vapply(dots,`[[`,character(1),"popup"),layerId=vapply(dots,`[[`,character(1),"id"),clusterOptions=markerClusterOptions(spiderfyOnMaxZoom=TRUE,iconCreateFunction=htmlwidgets::JS("function(cluster){return L.divIcon({html:'<div class=cluster-count><strong>'+cluster.getChildCount()+'</strong><br>locations</div>',className:'neutral-cluster',iconSize:L.point(76,46)});}")))|>

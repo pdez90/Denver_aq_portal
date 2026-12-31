@@ -51,6 +51,10 @@ testthat::test_that('five sections and shared app outputs work with multiple net
    screen_network='CCND',screen_id=ccnd,screen_average='native',screen_background='own',screen_dates=as.Date(c('2026-03-25','2026-03-31')),screen_method='percentile',screen_percentile='.90',screen_k=3,screen_baseline=30,screen_minimum=72,screen_custom=10,
    cems_unit='5',cems_pollutant='NOx Mass (lbs)',cems_dates=as.Date(c('2025-01-01','2025-01-31')),
    master_dates=as.Date(c('2026-01-01','2026-03-31')),master_pollutant='PM2.5',master_networks='CCND',master_location='CCND|CM2',master_average='native',model_network='Love My Air')
+  map_json<-jsonlite::fromJSON(output$master_map,simplifyVector=FALSE)
+  circles<-Filter(function(x)x$method=='addCircleMarkers',map_json$x$calls)[[1]]
+  testthat::expect_null(names(circles$args[[4]]))
+  testthat::expect_equal(length(unique(unlist(circles$args[[4]]))),6L)
   for(id in c('cmp_status','cmp_metrics','cmp_inventory','cmp_nearby','screen_status','screen_summary','screen_episodes','cems_coverage','cems_indicators','portal_coverage','model_network_reason','master_detail_status'))testthat::expect_true(nzchar(output[[id]]),info=id)
   for(id in c('cmp_map','cmp_series','cmp_scatter','cmp_residual','screen_plot','cems_plot','master_series'))testthat::expect_false(is.null(output[[id]]),info=id)
   session$setInputs(screen_method='health');testthat::expect_false(is.null(output$screen_plot));testthat::expect_match(output$screen_summary,'35')
