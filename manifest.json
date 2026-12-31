@@ -1889,6 +1889,12 @@
     "data/ccnd_stations.csv": {
       "checksum": "b87670c77df60afb61b868e227991483"
     },
+    "data/ccnd_wind_sources.csv": {
+      "checksum": "67732de97245a365a5e53f33cb4f72d9"
+    },
+    "data/ccnd_wind.rds": {
+      "checksum": "7010d44b4a67f8f1e067399932be450c"
+    },
     "data/cdphe_catalog.csv": {
       "checksum": "dddce367d6fac6f825acde7e63a8062c"
     },
@@ -2007,13 +2013,13 @@
       "checksum": "321c0bded0c76343b562bf79ce13156e"
     },
     "R/compare.R": {
-      "checksum": "9fdaf8b9393ef014c20589ab67890527"
+      "checksum": "cb0365624f9b7bdf6b001a4c86a3aace"
     },
     "R/correlation.R": {
       "checksum": "6b6fb094ea6f499c7f6a8c7aedc456b2"
     },
     "R/event_patterns.R": {
-      "checksum": "67c73665bbf5454807b5ace259c2ca57"
+      "checksum": "fd94f0a00547c0cfbd8b7376da24dc9c"
     },
     "R/event_screen.R": {
       "checksum": "43d76b29117a3b878d15c3586ea7ec84"
@@ -2037,10 +2043,10 @@
       "checksum": "3303912c5c0f09ca25a3b0446c71745a"
     },
     "R/portal.R": {
-      "checksum": "10780a1bcdf5a639a9fd7597d01d5625"
+      "checksum": "a262856a242fff63d4074e6e285b9ce2"
     },
     "R/series.R": {
-      "checksum": "bcccffa7333b332bdbafacf636e09796"
+      "checksum": "d6bc71ae815249e0ddc5f30e6492c526"
     },
     "R/unusual.R": {
       "checksum": "0020c41f9b4ad397bb630cf1441979c8"

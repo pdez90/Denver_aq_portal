@@ -1,0 +1,2 @@
+"file","retrieved_utc","sha256","url","sheets","method","invalid","north_reference"
+"ccnd.xlsx","2026-12-30T18:22:11.250648+00:00","7e66d41cda9f0b95568fa6c832c23a34b9c5df232e5373d9a9f0b762f5329747","https://www.ccnd-air.com/lib/files/CCND%20Q1%202026%20Data.xlsx","WS; WD; Info","Trailing 60 minutes before UTC label; >=45 valid minutes; speed-weighted circular direction, resultant >=0.2","Source -1, blank and nonnumeric values are missing; direction outside 0..360 and negative speed excluded","Provider direction; QAPP specifies magnetic north; no declination correction"

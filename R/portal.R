@@ -16,7 +16,7 @@ portal_navigation<-function(...){
   tabPanel('Events',selectInput('event_view','Event analysis',c('High-reading screens'='screen','Smoke and regulatory exceptional events'='context')),
    conditionalPanel("input.event_view == 'screen'",event_ui),conditionalPanel("input.event_view == 'context'",body('Smoke & events'))),
   tabPanel('Facilities',card(h3('Facility monitoring'),
-   fluidRow(column(6,selectInput('facility_site','Facility',c('Suncor','Phillips 66','Sinclair / Holly','Cherokee'))),
+   fluidRow(column(6,radioButtons('facility_site','Facility',c('Suncor'='Suncor','Phillips 66'='Phillips 66','Sinclair / Holly'='Sinclair / Holly','Cherokee power station · CEMS'='Cherokee'),inline=TRUE)),
    column(6,selectInput('facility_kind','Measurement type',c('Fenceline concentrations'='fence','Stack emissions / CEMS'='stack')))),
    p('Fenceline monitors measure ambient concentrations near facility boundaries. CEMS/Part 75 data describe stack emissions. These answer different questions and do not imply that a facility caused a nearby ambient reading.')),
    conditionalPanel("input.facility_kind == 'fence' && input.facility_site != 'Cherokee'",body('Fenceline comparison')),
@@ -32,6 +32,7 @@ portal_navigation<-function(...){
  )
 }
 register_portal<-function(input,output,session){
+ observeEvent(input$facility_site,{updateSelectInput(session,'facility_kind',selected=if(input$facility_site=='Cherokee')'stack' else 'fence')})
  output$model_network_reason<-renderText({req(input$model_network);switch(input$model_network,
   'Love My Air'='Love My Air is now available in site-to-site comparisons and high-reading screens as provider PM2.5 AQI history. The public history endpoint supplies AQI/NowCast, not PM2.5 mass concentration. The NCAR field is µg/m³, so a defensible model comparison requires the underlying concentration history and matching model dates/grid cells. We do not invert AQI into concentration.',
   'Facility fencelines'='Loaded fenceline compounds are benzene, H2S and HCN; the imported NCAR field is PM2.5. These are different pollutants. Use Sites and networks to compare CCND H2S with first-quarter fenceline H2S daily summaries.',

@@ -16,6 +16,6 @@ jobs:
           r-version: '4.5.0'
           use-public-rspm: true
       - name: Install app and test packages
-        run: Rscript -e 'install.packages(c("shiny", "leaflet", "testthat", "withr"))'
+        run: Rscript -e 'install.packages(c("shiny", "leaflet", "testthat", "withr", "data.table"))'
       - name: Run checks
         run: Rscript scripts/test.R
