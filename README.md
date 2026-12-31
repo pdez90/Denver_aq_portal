@@ -24,7 +24,7 @@ Statistical k-SD/MAD flags are not proof of a plume or local-source contribution
 
 | Dataset | Bundled coverage |
 |---|---|
-| Love My Air | Original 28-site AQI snapshot plus 4,405 public graph records (3,552 screened numeric); per-site dates vary, latest valid histories reach December 30, 2026 |
+| Love My Air | One 28-site network with 4,405 public graph records (3,552 screened numeric); original snapshot retained for quality review only; per-site dates vary, latest valid histories reach December 30, 2026 |
 | CCND | Six stations; January–March 2026; 2,159 source clock labels per pollutant |
 | Suncor CEMS | January 2026; 744 H-25 hourly SO₂ records |
 | CDPHE mobile | 334,179 records over 20 deployment dates, April 1–June 9, 2026 |
@@ -94,6 +94,8 @@ Raw files are unnecessary to run the portal. Downloaded public source packets ca
 
 The NCAR builder uses OPeNDAP for grid metadata and small public NCSS NetCDF subsets for hourly values, with two concurrent readers and retry/backoff for provider rate limits. It does not require a login for this public service. Arguments are raw-cache directory, start local date and end local date (defaults: March 25–31, 2026). The `ncar_sources` SHA-256 values identify exact downloaded subsets; server-generated history timestamps can change a subset file's hash without changing its numbers. The full upstream NetCDF files are not downloaded or hashed. NCAR/UCAR model attribution and the GDEX dataset citation remain linked in the app.
 
+
+Love My Air appears once in Explore, Compare and Events, using the same graph history. The initial site-list snapshot is retained for provenance and quality review only: every usable snapshot site-hour is already represented in the history. It is not counted again in map summaries. The map builder checks this coverage and stops if future inputs introduce an uncovered usable snapshot hour. Reporting dates use America/Denver consistently.
 
 The Love My Air builder archives the public parameter-detail responses and preserves provider AQI/NowCast labels and original negative sentinels. Screening removes negative, missing and offline-color graph values; the feed does not provide complete historic calibration or QA flags. Current site status is not projected backward. Some sites have stale history or no numeric records. Full historical PM2.5 concentrations must be obtained separately from the provider for NCAR comparison.
 

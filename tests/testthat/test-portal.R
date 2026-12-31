@@ -64,3 +64,23 @@ testthat::test_that('five sections and shared app outputs work with multiple net
   testthat::expect_false(is.null(output$fence_plot));testthat::expect_match(output$fence_summary,'Phillips 66');testthat::expect_false(grepl('Suncor',output$fence_summary))
  })
 })
+
+
+testthat::test_that('Love My Air is one network with the same records across views',{
+ h<-read.csv('data/lma_history.csv');s<-read.csv('data/schools.csv')
+ d<-env$master_daily[env$master_daily$network=='Love My Air',]
+ testthat::expect_equal(env$master_networks[grepl('Love My Air',env$master_networks)],'Love My Air')
+ testthat::expect_equal(length(unique(d$location)),28L)
+ testthat::expect_equal(sum(d$records),nrow(h))
+ testthat::expect_equal(sum(d$numeric_records),sum(is.finite(h$value)))
+ testthat::expect_equal(sum(d$value_sum),sum(h$value,na.rm=TRUE))
+ o<-env$observations[env$observations$network=='Love My Air',]
+ testthat::expect_equal(nrow(o),sum(d$records))
+ testthat::expect_equal(sort(unique(o$date)),sort(unique(d$date)))
+ usable<-s[is.finite(s$AQI),]
+ testthat::expect_true(all(paste(usable$id,substr(gsub('T',' ',usable$updated_utc),1,13)) %in% paste(h$station_id,substr(h$time_utc,1,13))))
+ testthat::expect_true(all(nzchar(h$source_url)))
+ testthat::expect_false(anyNA(env$master_colors))
+ html<-htmltools::renderTags(env$ui)$html
+ testthat::expect_false(grepl('Love My Air history|Love My Air snapshot',html))
+})

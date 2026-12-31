@@ -1953,7 +1953,7 @@
       "checksum": "c874a6e86048f94e6a2738f19d9db5ef"
     },
     "data/master_daily.rds": {
-      "checksum": "15dee7cf0fa936dcbb3a983bb98a0045"
+      "checksum": "74cfc07406c4a25118ba870d26cc27d2"
     },
     "data/ncar_cell_outline.csv": {
       "checksum": "9d2d8d93165226c23530e0e74f171b9b"
@@ -2016,7 +2016,7 @@
       "checksum": "e8a356ed5f948634aef269b5af13905a"
     },
     "R/master.R": {
-      "checksum": "ba3344b6708cc9d3b589d9ae0fac86bf"
+      "checksum": "25d558a3f2430d4d84a8cce0cca838d7"
     },
     "R/model_comparison.R": {
       "checksum": "0b38b048f81f49ca9f69132ddd9f2e40"
@@ -2025,7 +2025,7 @@
       "checksum": "814d989b7f4a7e782fff9180c4164cf9"
     },
     "R/portal.R": {
-      "checksum": "8597a19953bb24df2c9716ac08577349"
+      "checksum": "c8f321f2b1e4f452d82600aaa277febc"
     },
     "R/series.R": {
       "checksum": "bcccffa7333b332bdbafacf636e09796"

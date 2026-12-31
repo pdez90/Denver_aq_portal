@@ -1,6 +1,6 @@
 master_daily<-readRDS("data/master_daily.rds")
 master_networks<-unique(master_daily$network)
-master_colors<-setNames(c("#087f78","#7c52a1","#bc6328","#276ea1","#8a6e36","#4c687e"),master_networks)
+master_colors<-c("CCND"="#087f78","CDPHE mobile (approx. 100 m cells)"="#7c52a1","CDPHE stationary"="#bc6328","Facility fenceline"="#276ea1","Love My Air"="#8a6e36")[master_networks]
 master_ui<-tabPanel("Master map",card(
  h3("Explore measurements across networks"),
  p("Choose a reporting period and pollutant. Markers summarize available records within that period; they do not imply simultaneous coverage or measurements between sites."),
@@ -19,7 +19,7 @@ master_ui<-tabPanel("Master map",card(
  tags$details(tags$summary("What these map summaries represent"),
  p("Fixed monitors retain their source coordinates. Mobile observations are grouped into rounded 0.001-degree cells (approximately 100 m), with questionable GPS omitted. Fenceline markers are instrument locations, not beam footprints. Overlapping co-located markers are clustered; zoom and select a cluster to inspect individual records."),
  p("Colors identify networks, not health risk. Popups show screened numeric counts and ranges separately from total source records. Mobile and stationary numeric summaries use unflagged measurements only; fenceline summaries use uncensored values only. Non-detects and missing readings are never converted to zero. AQI remains separate from PM2.5 concentration."),
- p("Filtering follows each source's reporting date; source clock conventions differ. Love My Air uses each reading's update date, not the archive capture date. EPA county AQI, overhead smoke and stack mass emissions are shown in their dedicated views rather than represented as point concentrations."))))
+ p("Filtering follows each source's reporting date; source clock conventions differ. Love My Air is one network using the provider graph history, with dates in America/Denver. Its overlapping initial snapshot is retained only for quality review in Data & methods; it is not counted again on the map. EPA county AQI, overhead smoke and stack mass emissions are shown in their dedicated views rather than represented as point concentrations."))))
 register_master<-function(input,output,session){
  selected<-reactive({
   req(length(input$master_dates)==2,input$master_pollutant)
@@ -31,7 +31,7 @@ register_master<-function(input,output,session){
  observe({d<-selected();locations<-unique(paste(d$network,d$location,sep="|"));old<-isolate(input$master_location);updateSelectizeInput(session,"master_location",choices=setNames(locations,gsub("|"," · ",locations,fixed=TRUE)),selected=if(length(old)&&old %in% locations)old else locations[1],server=TRUE)})
  observeEvent(input$master_map_marker_click,updateSelectizeInput(session,"master_location",selected=input$master_map_marker_click$id))
  selected_rows<-reactive({req(input$master_location);d<-selected();d[paste(d$network,d$location,sep="|")==input$master_location,]})
- selected_id<-reactive({d<-selected_rows();if(!nrow(d)||input$master_pollutant=="All parameters")return(character());network<-d$network[1];if(grepl("Love My Air",network))network<-"Love My Air";a<-series_catalog[series_catalog$station==d$location[1]&series_catalog$pollutant==d$pollutant[1],];if(network!="Facility fenceline")a<-a[a$network==network,];a$id[1]})
+ selected_id<-reactive({d<-selected_rows();if(!nrow(d)||input$master_pollutant=="All parameters")return(character());network<-d$network[1];a<-series_catalog[series_catalog$station==d$location[1]&series_catalog$pollutant==d$pollutant[1],];if(network!="Facility fenceline")a<-a[a$network==network,];a$id[1]})
  detail<-reactive({d<-selected_rows();id<-selected_id();if(length(id)&&!is.na(id)&&input$master_average=="native"){
   x<-get_series(id);x<-x[x$date>=as.character(input$master_dates[1])&x$date<=as.character(input$master_dates[2]),];return(x)
  };d$value<-ifelse(d$numeric_records>0,d$value_sum/d$numeric_records,NA_real_);d$time<-paste(d$date,"00:00:00");d})

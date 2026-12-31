@@ -24,9 +24,6 @@ for(g in c("h2s","pm")){
  }))
  master[[g]]<-reduce(z)
 }
-d<-read_data("schools")
-master$school<-reduce(data.frame(network="Love My Air snapshot",location=d$site,lat=d$lat,lon=d$lon,
- date=substr(d$updated_utc,1,10),pollutant="PM2.5 AQI",unit="AQI",value=d$AQI))
 d<-readRDS("data/cdphe_stationary.rds")
 flags<-ifelse(is.na(d$qualifier_codes),"",d$qualifier_codes)
 value<-ifelse(d$qc_code==0 & flags=="",d$parameter_value,NA_real_)
@@ -54,7 +51,14 @@ master$fence<-data.table(network="Facility fenceline",location=paste(d$facility,
  records=d$source_records,numeric_records=d$detected_records,
  value_sum=ifelse(d$detected_records>0,d$mean_detected_ppb*d$detected_records,0),minimum=d$minimum_ppb,maximum=d$maximum_ppb)
 d<-read_data("lma_history")
-master$lma_history<-reduce(data.frame(network="Love My Air history",location=d$station,lat=d$lat,lon=d$lon,date=substr(d$local_time,1,10),pollutant="PM2.5 AQI",unit="AQI",value=d$value))
+# The graph history is the canonical Love My Air series in every analytical view.
+# Keep the original site-list capture for quality/provenance, not a second map layer.
+# Fail explicitly if a future capture contains usable hours absent from that history.
+snapshot<-read_data("schools");usable<-snapshot[is.finite(snapshot$AQI),]
+stopifnot(all(paste(usable$id,substr(gsub("T"," ",usable$updated_utc),1,13)) %in%
+ paste(d$station_id,substr(d$time_utc,1,13))))
+stopifnot(!anyDuplicated(paste(d$station_id,d$time_utc,d$pollutant)))
+master$lma<-reduce(data.frame(network="Love My Air",location=d$station,lat=d$lat,lon=d$lon,date=substr(d$local_time,1,10),pollutant="PM2.5 AQI",unit="AQI",value=d$value))
 out<-as.data.frame(rbindlist(master));out<-out[order(out$network,out$location,out$date,out$pollutant),]
 rownames(out)<-NULL
 saveRDS(out,"data/master_daily.rds",compress="xz")
