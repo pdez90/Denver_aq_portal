@@ -1,12 +1,12 @@
-# Five task-oriented sections; networks are filters, not parallel top-level tabs.
+# Overview plus five task-oriented sections; networks are filters, not parallel top-level tabs.
 portal_navigation<-function(...){
  panels<-list(...);names(panels)<-vapply(panels,function(p)p$attribs$title,character(1))
  body<-function(name)tagList(panels[[name]]$children)
  tabsetPanel(id='view',
+  tabPanel('Overview',overview_ui,findings_ui),
   tabPanel('Explore',archive_metrics,p(class='muted','Saved archive counts; fixed and fenceline locations may include colocated monitors.'),
-   fluidRow(column(6,selectInput('explore_view',tags$span(class='sr-only','Explore the archive'),c('Map and selected site'='map','Automatic findings'='findings','Mobile routes and measurements'='mobile','Stationary laboratory samples'='stationary'))),column(6,div(class='facility-links',actionButton('home_findings','See automatic findings'),actionButton('home_about','About / Guía en español')))),
+   fluidRow(column(6,selectInput('explore_view',tags$span(class='sr-only','Explore the archive'),c('Map and selected site'='map','Mobile routes and measurements'='mobile','Stationary laboratory samples'='stationary'))),column(6,div(class='facility-links',actionButton('home_findings','See automatic findings'),actionButton('home_about','About and contact')))),
    conditionalPanel("input.explore_view == 'map'",div(class='home-map',body('Master map'))),
-   conditionalPanel("input.explore_view == 'findings'",findings_ui),
    conditionalPanel("input.explore_view == 'mobile'",body('CDPHE mobile')),
    conditionalPanel("input.explore_view == 'stationary'",body('CDPHE stationary'))),
   tabPanel('Compare',p(class='section-intro','Choose the question you want to explore below. Two sites lets you compare individual monitors, while All sites looks for shared patterns across a group. Ground vs NCAR model compares measurements with the model data currently available.'),radioButtons('compare_view','Comparison',c('Two sites'='sites','All sites · regional / local patterns'='network','Ground vs NCAR model'='model'),inline=TRUE),
@@ -32,7 +32,7 @@ portal_navigation<-function(...){
    conditionalPanel("input.facility_kind == 'stack' && input.facility_site == 'Suncor'",body('Facility')),
    conditionalPanel("input.facility_kind == 'stack' && input.facility_site == 'Cherokee'",cherokee_ui),
    conditionalPanel("input.facility_kind == 'stack' && (input.facility_site == 'Phillips 66' || input.facility_site == 'Sinclair / Holly')",card(p('Fenceline data are loaded for this facility. No stack CEMS time series is loaded here; this is a portal coverage limitation, not a conclusion that monitoring or emissions do not exist.')))),
-  tabPanel('Data & methods',p(class='section-intro','Use this section to understand the data behind a chart. Start with Coverage and downloads to check available dates, or choose health references, Colorado rules, and source information from the menu.'),selectInput('data_view','What would you like to learn about?',c('Health references and standards'='health','Colorado air toxics and rulemaking'='regulations','Coverage and downloads'='coverage','Additional source catalog'='catalog','Model products and forecasts'='models','Love My Air data quality'='quality','About, citation and Spanish guide'='about'),selected='coverage'),
+  tabPanel('Data & methods',p(class='section-intro','Use this section to understand the data behind a chart. Start with Coverage and downloads to check available dates, or choose health references, Colorado rules, and source information from the menu.'),selectInput('data_view','What would you like to learn about?',c('Health references and standards'='health','Colorado air toxics and rulemaking'='regulations','Coverage and downloads'='coverage','Additional source catalog'='catalog','Model products and forecasts'='models','Love My Air data quality'='quality','About, citation and contact'='about'),selected='coverage'),
    conditionalPanel("input.data_view == 'about'",about_ui),
    conditionalPanel("input.data_view == 'health'",health_ui),
    conditionalPanel("input.data_view == 'regulations'",regulation_ui),

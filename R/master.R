@@ -8,46 +8,54 @@ home_questions<-div(class="quick-questions",
  actionButton("home_facilities","What happened near an industrial facility?"),
  actionButton("home_coverage","Where do we have monitoring gaps?"),
  actionButton("home_download","Where can I download the data?"))
+master_filter<-function(d,dates,mode='measurements',pollutant=NULL,unit=NULL,networks=NULL){
+ d<-d[d$date>=as.character(dates[1])&d$date<=as.character(dates[2]),]
+ if(mode!='coverage'){
+  if(length(pollutant)&&pollutant!='All parameters')d<-d[d$pollutant==pollutant,]
+  if(length(unit)&&nzchar(unit))d<-d[d$unit==unit,]
+ }
+ if(!is.null(networks))d<-d[d$network%in%networks,]
+ d
+}
 master_ui<-tabPanel("Master map",card(
- fluidRow(column(5,dateRangeInput("master_dates","Reporting dates",start=min(master_daily$date[master_daily$network=="CCND"]),end=max(master_daily$date[master_daily$network=="CCND"]),min=min(master_daily$date),max=max(master_daily$date))),
- column(4,selectInput("master_pollutant","Pollutant",c("All parameters",sort(unique(master_daily$pollutant))),selected="PM2.5")),
- column(3,actionButton("master_compare","Compare selected site"))),
-
- leafletOutput("master_map",height="380px"),
- checkboxGroupInput("master_networks","Networks",choices=master_networks,selected=master_networks,inline=TRUE),
+ radioButtons("master_mode","Map mode",c("Monitoring coverage"="coverage","Measured concentrations / AQI"="measurements"),inline=TRUE),
+ dateRangeInput("master_dates","Reporting dates",start=min(master_daily$date),end=max(master_daily$date),min=min(master_daily$date),max=max(master_daily$date)),
+ conditionalPanel("input.master_mode == 'measurements'",fluidRow(
+ column(5,selectInput("master_pollutant","Pollutant",sort(unique(master_daily$pollutant)),selected="PM2.5")),
+ column(3,selectInput("master_unit","Units",NULL)),column(4,actionButton("master_compare","Compare selected site")))),
+ textOutput("master_mode_note"),
+ leafletOutput("master_map",height="420px"),
+ checkboxGroupInput("master_networks","Networks — unavailable choices are gray",choices=master_networks,selected=master_networks,inline=TRUE),
  uiOutput("home_archive_dates"),
- p(class="muted","Colors identify networks. Numbers on grouped markers count locations, not pollution levels. The starting example shows CCND PM2.5; change the pollutant and dates to explore other measurements."),
  home_questions,
- tags$details(tags$summary("How to use the map"),p("Choose dates and a pollutant, then select a marker or search for a site below. Compare selected site opens its comparison with a nearby monitor. Zoom in to separate grouped locations. An empty selection means no matching records, not clean air.")),
+ tags$details(tags$summary("How to use the map"),p("Coverage shows imported locations during the selected dates, regardless of pollutant. Measured values filters to one pollutant and unit. Select a marker or search for a site below. Compare selected site opens its comparison with a nearby monitor. An empty selection means no matching records, not clean air.")),
  textOutput("master_count"),
+ conditionalPanel("input.master_mode == 'measurements'",
  selectizeInput("master_location","Selected location — click a marker or search",NULL),
- p("To see a chart, select one pollutant rather than All parameters. If no readings appear, check the coverage table below and try dates with available data."),
  selectInput("master_average","How should readings be shown?",c("Original measurement intervals"="native","Daily summaries"="daily")),
- textOutput("master_detail_status"),conditionalPanel("input.master_pollutant != 'All parameters'",plotOutput("master_series",height="280px"),
- downloadButton("master_site_export","Download selected location records")),
+ textOutput("master_detail_status"),plotOutput("master_series",height="280px"),downloadButton("master_site_export","Download selected location records")),
  h3("Available coverage in this selection"),tableOutput("master_coverage"),p("Source records count pollutant entries, not independent samples. Numeric values used are the values eligible for numeric summaries under each source’s screening rules. Below-detection fenceline records remain in source counts; see the full breakdown in Data & methods."),
  downloadButton("master_export","Download selected daily spatial summaries"),
  tags$details(tags$summary("What these map summaries represent"),
- p("Fixed monitors retain their source coordinates. Mobile observations are grouped into rounded 0.001-degree cells (approximately 100 m), with questionable GPS omitted. Fenceline markers are instrument locations, not beam footprints. Overlapping co-located markers are clustered; zoom and select a cluster to inspect individual records."),
- p("Colors identify networks, not health risk. Popups show screened numeric counts and ranges separately from total source records. Mobile and stationary numeric summaries use unflagged measurements only; fenceline summaries use uncensored values only. Non-detects and missing readings are never converted to zero. AQI remains separate from PM2.5 concentration."),
- p("Filtering follows each source's reporting date; source clock conventions differ. Love My Air is one network using the provider graph history, with dates in America/Denver. Its overlapping initial snapshot is retained only for quality review in Data & methods; it is not counted again on the map. EPA county AQI, overhead smoke and stack mass emissions are shown in their dedicated views rather than represented as point concentrations."))))
+ p("Fixed monitors retain source coordinates. Mobile observations are grouped into rounded 0.001-degree cells (approximately 100 m), excluding questionable GPS. Route/instrument entries may share a geographic cell. Fenceline markers are instrument locations, not beam footprints. Grouped badges count location or route-cell entries, never concentrations."),
+ p("Measurement colors show the recorded-value mean over the chosen period, weighted by the eligible source-record count. Mobile and stationary summaries use unflagged measurements; fenceline summaries use detected values only. Different sampling dates and methods prevent simple exposure or facility rankings. Non-detects and missing readings are never zero. AQI stays separate from concentration."),
+ p("Dates follow each source’s reporting convention. Love My Air’s overlapping original snapshot is not counted twice. Smoke, modeled fields and stack emission mass appear in their dedicated views."))))
 register_master<-function(input,output,session){
- selected<-reactive({
-  req(length(input$master_dates)==2,input$master_pollutant)
-  d<-master_daily
-  d<-d[d$date>=as.character(input$master_dates[1])&d$date<=as.character(input$master_dates[2])&d$network %in% input$master_networks,]
-  if(input$master_pollutant!="All parameters")d<-d[d$pollutant==input$master_pollutant,]
-  d
- })
+ mode<-reactive(if(is.null(input$master_mode))'measurements' else input$master_mode)
+ observe({req(length(input$master_dates)==2,input$master_pollutant);d<-master_filter(master_daily,input$master_dates,'measurements',input$master_pollutant);units<-sort(unique(d$unit));old<-isolate(input$master_unit);updateSelectInput(session,'master_unit',choices=units,selected=if(length(old)&&old%in%units)old else if(length(units))units[1] else character())})
+ available<-reactive({req(length(input$master_dates)==2);master_filter(master_daily,input$master_dates,mode(),input$master_pollutant,input$master_unit)})
+ observe({session$sendCustomMessage('master-network-availability',list(available=as.list(unique(available()$network))))})
+ selected<-reactive({d<-available();d[d$network%in%input$master_networks,]})
+ output$master_mode_note<-renderText({if(mode()=='coverage')'Historical monitoring coverage: colors identify networks. Grouped numbers count location or route-cell entries, not pollution levels. Coverage does not mean continuous or current operation.' else 'Colors show the mean of available numeric records in the selected units and period, not health categories. Fenceline means include detected values only. Gray markers have no eligible numeric values; different sampling coverage and methods limit comparisons.'})
  observe({d<-selected();locations<-unique(paste(d$network,d$location,sep="|"));old<-isolate(input$master_location);updateSelectizeInput(session,"master_location",choices=setNames(locations,gsub("|"," · ",locations,fixed=TRUE)),selected=if(length(old)&&old %in% locations)old else locations[1],server=TRUE)})
  observeEvent(input$master_map_marker_click,updateSelectizeInput(session,"master_location",selected=input$master_map_marker_click$id))
  selected_rows<-reactive({req(input$master_location);d<-selected();d[paste(d$network,d$location,sep="|")==input$master_location,]})
- selected_id<-reactive({d<-selected_rows();if(!nrow(d)||input$master_pollutant=="All parameters")return(character());network<-d$network[1];a<-series_catalog[series_catalog$station==d$location[1]&series_catalog$pollutant==d$pollutant[1],];if(network!="Facility fenceline")a<-a[a$network==network,];a$id[1]})
+ selected_id<-reactive({if(mode()=="coverage")return(character());d<-selected_rows();if(!nrow(d)||input$master_pollutant=="All parameters")return(character());network<-d$network[1];a<-series_catalog[series_catalog$station==d$location[1]&series_catalog$pollutant==d$pollutant[1],];if(network!="Facility fenceline")a<-a[a$network==network,];a$id[1]})
  detail<-reactive({d<-selected_rows();id<-selected_id();if(length(id)&&!is.na(id)&&input$master_average=="native"){
   x<-get_series(id);x<-x[x$date>=as.character(input$master_dates[1])&x$date<=as.character(input$master_dates[2]),];return(x)
  };d$value<-ifelse(d$numeric_records>0,d$value_sum/d$numeric_records,NA_real_);d$time<-paste(d$date,"00:00:00");d})
  output$master_detail_status<-renderText({d<-selected_rows();if(!nrow(d))return("No selected location.");if(input$master_pollutant=="All parameters")return("Choose one pollutant to show a time series with consistent units.");paste(d$location[1],"·",d$pollutant[1],"·",d$unit[1],". Daily summaries average screened numeric values; fenceline values exclude non-detects. Mobile cells reflect intermittent visits, not continuous sampling.")})
- output$master_series<-renderPlot({validate(need(input$master_pollutant!="All parameters","Choose a single pollutant to display the selected location’s time series."));d<-detail();validate(need(nrow(d)>0&&any(is.finite(d$value)),"No screened numeric values in this selection."));par(mar=c(4,4.5,1,1));plot(as.POSIXct(d$time,tz="UTC"),d$value,type="o",pch=16,cex=.85,col="#087f78",xlab="UTC for hourly records; source date for daily summaries",ylab=paste(d$pollutant[1],d$unit[1]),bty="l")})
+ output$master_series<-renderPlot({validate(need(mode()!="coverage"&&input$master_pollutant!="All parameters","Choose a single pollutant to display the selected location’s time series."));d<-detail();validate(need(nrow(d)>0&&any(is.finite(d$value)),"No screened numeric values in this selection."));par(mar=c(4,4.5,1,1));plot(as.POSIXct(d$time,tz="UTC"),d$value,type="o",pch=16,cex=.85,col="#087f78",xlab="UTC for hourly records; source date for daily summaries",ylab=paste(d$pollutant[1],d$unit[1]),bty="l")})
  output$master_site_export<-downloadHandler(function()"selected_location.csv",function(file)write.csv(detail(),file,row.names=FALSE,na=""))
  observeEvent(input$master_compare,{id<-selected_id();if(!length(id)||is.na(id)){showNotification("Select one pollutant and a fixed site first. Mobile cells do not have a continuous fixed-site history.",type="warning");return()};d<-series_catalog[series_catalog$id==id,];updateTabsetPanel(session,"view",selected="Compare");updateRadioButtons(session,"compare_view",selected="sites");set_comparison_site(input,session,"a",id);peers<-series_catalog[series_catalog$id!=id & series_catalog$pollutant==d$pollutant & series_catalog$unit==d$unit & series_catalog$valid>0,];if(nrow(peers)){peers$km<-haversine_km(d$lat,d$lon,peers$lat,peers$lon);peer<-peers[which.min(peers$km),];set_comparison_site(input,session,"b",peer$id);updateSelectInput(session,"cmp_interval",selected=if(d$interval=="daily"||peer$interval=="daily")"daily" else "hourly")};updateDateRangeInput(session,"cmp_dates",start=input$master_dates[1],end=input$master_dates[2])})
  output$master_map<-renderLeaflet({
@@ -63,16 +71,21 @@ register_master<-function(input,output,session){
     range_text<-if(n>0)paste0(signif(min(x$minimum,na.rm=TRUE),4)," to ",signif(max(x$maximum,na.rm=TRUE),4)," ",htmltools::htmlEscape(x$unit[1])) else "No screened numeric values"
     paste0(htmltools::htmlEscape(x$pollutant[1]),": ",range_text,"; ",format(n,big.mark=",")," screened / ",format(sum(x$records),big.mark=",")," source records")
    },character(1))
-   list(id=paste(z$network[1],z$location[1],sep="|"),lat=z$lat[1],lon=z$lon[1],network=z$network[1],popup=paste0("<strong>",htmltools::htmlEscape(z$location[1]),"</strong><br>",htmltools::htmlEscape(z$network[1]),"<br>",min(z$date)," to ",max(z$date),"<br>",paste(rows,collapse="<br>")))
+   list(value=if(sum(z$numeric_records)>0)sum(z$value_sum)/sum(z$numeric_records) else NA_real_,id=paste(z$network[1],z$location[1],sep="|"),lat=z$lat[1],lon=z$lon[1],network=z$network[1],popup=paste0("<strong>",htmltools::htmlEscape(z$location[1]),"</strong><br>",htmltools::htmlEscape(z$network[1]),"<br>",min(z$date)," to ",max(z$date),"<br>",paste(rows,collapse="<br>")))
   })
   # Leaflet expects arrays: named vectors serialize to objects and duplicate layer IDs.
   names(dots)<-NULL
-  m|>addCircleMarkers(lng=vapply(dots,`[[`,numeric(1),"lon"),lat=vapply(dots,`[[`,numeric(1),"lat"),
-   color=unname(master_colors[vapply(dots,`[[`,character(1),"network")]),radius=6,fillOpacity=.75,weight=1,
-   popup=vapply(dots,`[[`,character(1),"popup"),layerId=vapply(dots,`[[`,character(1),"id"),clusterOptions=markerClusterOptions(spiderfyOnMaxZoom=TRUE,iconCreateFunction=htmlwidgets::JS("function(cluster){return L.divIcon({html:'<div class=cluster-count><strong>'+cluster.getChildCount()+'</strong><br>locations</div>',className:'neutral-cluster',iconSize:L.point(76,46)});}")))|>
-   addLegend(colors=unname(master_colors),labels=names(master_colors),position="bottomleft")
+  if(length(dots)<=50){lng<-vapply(dots,`[[`,numeric(1),'lon');lat<-vapply(dots,`[[`,numeric(1),'lat');m<-m|>fitBounds(min(lng)-.005,min(lat)-.005,max(lng)+.005,max(lat)+.005)}
+  values<-vapply(dots,`[[`,numeric(1),'value');numeric_mode<-mode()=='measurements'&&length(unique(d$unit))==1&&any(is.finite(values))
+  pal<-if(numeric_mode)colorNumeric(c('#dceef1','#78b4be','#286c88','#38244e'),domain=values,na.color='#8b969b') else NULL
+  colors<-if(numeric_mode)pal(values) else unname(master_colors[vapply(dots,`[[`,character(1),'network')])
+  if(mode()=='measurements')for(i in seq_along(dots))dots[[i]]$popup<-paste0(dots[[i]]$popup,'<br><strong>Recorded-value mean: </strong>',if(is.finite(values[i]))signif(values[i],4) else 'No numeric values',' ',htmltools::htmlEscape(paste(unique(d$unit),collapse=', ')))
+  m<-m|>addCircleMarkers(lng=vapply(dots,`[[`,numeric(1),"lon"),lat=vapply(dots,`[[`,numeric(1),"lat"),
+   color=colors,radius=8,fillOpacity=.85,weight=1.5,
+   popup=vapply(dots,`[[`,character(1),"popup"),layerId=vapply(dots,`[[`,character(1),"id"),clusterOptions=markerClusterOptions(disableClusteringAtZoom=if(length(dots)<=50)0 else 16,spiderfyOnMaxZoom=TRUE,iconCreateFunction=htmlwidgets::JS("function(cluster){return L.divIcon({html:'<div class=cluster-count><strong>'+cluster.getChildCount()+'</strong><br>locations</div>',className:'neutral-cluster',iconSize:L.point(76,46)});}")))
+  if(numeric_mode)m|>addLegend(pal=pal,values=values,title=paste('Recorded-value mean',unique(d$unit)),position='bottomleft') else m|>addLegend(colors=unname(master_colors[unique(d$network)]),labels=unique(d$network),position='bottomleft')
  })
- output$master_count<-renderText({d<-selected();paste(format(nrow(d),big.mark=","),"daily location/parameter summaries from",length(unique(d$network)),"networks. An empty layer means no coverage for these filters, not clean air.")})
+ output$master_count<-renderText({d<-selected();paste(format(nrow(d),big.mark=","),"daily location/parameter summaries from",length(unique(d$network)),"network(s). An empty layer means no coverage for these filters, not clean air.")})
  output$master_coverage<-renderTable({
   d<-selected()
   if(!nrow(d))return(data.frame(message="No records match these filters."))

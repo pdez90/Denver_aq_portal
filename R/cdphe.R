@@ -16,6 +16,7 @@ mobile_ui <- tabPanel("CDPHE mobile", card(
  div(class="notice","Maps show recorded GPS positions. Instrument inlet delays are not corrected in the source packets. Questionable or invalid GPS is excluded from the map; flagged wind is not used for attribution. No facility is assigned responsibility for a measurement."),
  fluidRow(column(6,leafletOutput("mobile_map",height="370px")),column(6,plotOutput("mobile_plot",height="370px"))),
  textOutput("mobile_coverage"),
+ tags$details(tags$summary("Repeat sampling and time-of-day coverage for this route"),p("This table uses the selected pollutant and screening options across every loaded date on the selected route. A repeat means the same rounded approximately 100 m cell was sampled on at least two different dates. Multiple passes on one date are not counted as separate visits. Observed hour bins use the source’s fixed MST clock, not summer civil time."),tableOutput("mobile_repeat_coverage")),
  h3("Highest retained observations"),tableOutput("mobile_peaks"),
  downloadButton("mobile_export","Download deployment with all source flags"),
  tags$details(tags$summary("Methods, detection limits and source files"),
@@ -47,6 +48,19 @@ mobile_screen <- function(d,pollutant,include_md=FALSE) {
  keep <- is.finite(value) & (flag=="" | (include_md & flag=="MD"))
  d$value <- value; d$pollutant_flag <- flag
  d[keep,,drop=FALSE]
+}
+mobile_positions<-function(d){
+ gps<-ifelse(is.na(d$GPS_flag),'',d$GPS_flag)
+ null_codes<-c('QG','XG',cdphe_flags$flag[cdphe_flags$context=='Mobile'&cdphe_flags$type=='Null Data Qualifier'])
+ invalid<-grepl(paste0('(^|[, ])(',paste(null_codes,collapse='|'),')([, ]|$)'),gps)
+ d[!invalid&is.finite(d$Latitude)&is.finite(d$Longitude),,drop=FALSE]
+}
+mobile_repeat_summary<-function(d){
+ d<-mobile_positions(d);if(!nrow(d))return(data.frame(Status='No records pass pollutant and GPS screening.'))
+ do.call(rbind,lapply(split(d,d$asset),function(x){
+  cell<-paste(round(x$Latitude,3),round(x$Longitude,3));days<-vapply(split(x$date,cell),function(z)length(unique(z)),integer(1))
+  data.frame(Instrument=x$asset[1],`Sampling dates`=length(unique(x$date)),`Distinct map cells`=length(days),`Cells on at least two dates`=sum(days>=2),`Observed hours (fixed MST)`=paste(sort(unique(substr(x$Local_Time_MST,12,13))),collapse=', '),check.names=FALSE)
+ }))
 }
 register_cdphe <- function(input,output,session) {
  observeEvent(input$mobile_route,{
@@ -86,6 +100,7 @@ register_cdphe <- function(input,output,session) {
   d<-mobile_selected(); d<-head(d[order(-d$value),],10)
   d[,c("Local_Time_MST","asset","value","pollutant_flag","GPS_flag")]
  },digits=3)
+ output$mobile_repeat_coverage<-renderTable({req(input$mobile_route,input$mobile_pollutant);d<-mobile_data[mobile_data$route==input$mobile_route,];mobile_repeat_summary(mobile_screen(d,input$mobile_pollutant,isTRUE(input$mobile_md)))},digits=0)
  output$mobile_limits <- renderTable(mobile_mdl)
  output$mobile_export <- downloadHandler(function()paste0("CDPHE_mobile_",input$mobile_date,".csv"),function(file)write.csv(mobile_day(),file,row.names=FALSE,na=""))
  tox_base <- reactive({req(input$tox_site,input$tox_family);stationary_data[stationary_data$site==input$tox_site & stationary_data$family==input$tox_family,,drop=FALSE]})

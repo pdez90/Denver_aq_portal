@@ -18,4 +18,4 @@ models_ui<-tabPanel("Models & forecasts",card(
  p("NCAR products are experimental research forecasts. For current public air-quality guidance, use ",tags$a(href="https://www.airnow.gov/","AirNow"),"."),
  tags$a(href="https://www2.acom.ucar.edu/model/wrf-chem-and-wrf-configuration-and-specifics","NCAR model configuration and grid documentation")," · ",
  tags$a(href="https://www2.acom.ucar.edu/gcm/waccm","WACCM documentation"),
- p("Product documentation checked December 30, 2026. Forecast products remain attributed to NCAR/UCAR; the portal's sole contributor is Priyanka.")))
+ p("Product documentation checked December 30, 2026. Forecast products remain attributed to NCAR/UCAR; the portal's sole contributor is Dr Priyanka deSouza.")))

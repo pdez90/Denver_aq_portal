@@ -24,9 +24,9 @@ archive_metrics<-div(class='metrics home-metrics',
 archive_dates<-div(class='coverage-strip',strong('Latest loaded dates: '),paste(paste(sub(' \\(.*','',archive_coverage$Network),archive_coverage$`Latest record`,sep=' · '),collapse='  |  '))
 
 # Use one common latest date per network so coincident events share the same window.
-# All thresholds use a separate, preceding 30-day baseline and strict >95th percentile.
-build_findings<-function(obs,days=7L){
- stopifnot(days%in%c(7L,30L))
+# All thresholds use a separate, selected preceding baseline and strict >95th percentile.
+build_findings<-function(obs,days=7L,baseline_days=30L){
+ stopifnot(days%in%c(7L,30L),baseline_days%in%c(30L,60L,90L))
  hourly<-obs[obs$interval=='hourly',];pieces<-list();status<-list();episodes<-list();gaps<-list()
  for(network in unique(hourly$network)){
   nd<-hourly[hourly$network==network,];finite<-is.finite(nd$value)&nd$censored==0
@@ -34,11 +34,11 @@ build_findings<-function(obs,days=7L){
   end<-as.Date(max(nd$date[finite]));start<-end-days+1
   for(id in unique(nd$id)){
    d<-nd[nd$id==id,];d<-d[order(d$time),]
-   r<-screen_series(d,start,end,percentile=.95,baseline_days=30,minimum=72)
+   r<-screen_series(d,start,end,percentile=.95,baseline_days=baseline_days,minimum=72)
    x<-r$data;pieces[[id]]<-x
    status[[id]]<-data.frame(id=id,network=network,site=d$station[1],pollutant=d$pollutant[1],unit=d$unit[1],
     start=as.character(start),end=as.character(end),baseline_start=as.character(r$baseline_start),baseline_end=as.character(r$baseline_end),
-    baseline_points=r$baseline_n,assessed=sum(!is.na(x$flagged)),high=sum(x$flagged,na.rm=TRUE),threshold=r$threshold,
+    baseline_points=r$baseline_n,baseline_observed_days=r$baseline_days,baseline_requested_days=baseline_days,assessed=sum(!is.na(x$flagged)),high=sum(x$flagged,na.rm=TRUE),threshold=r$threshold,
     status=if(nzchar(r$reason))r$reason else 'Assessed')
    e<-r$episodes
    if(nrow(e)){e$peak_time<-vapply(seq_len(nrow(e)),function(i){y<-x[x$time>=e$start[i]&x$time<=e$end[i]&is.finite(x$screen_value),];y$time[which.max(y$screen_value)]},character(1));e$id<-id;e$network<-network;e$site<-d$station[1];e$pollutant<-d$pollutant[1];e$unit<-d$unit[1];e$threshold<-r$threshold;episodes[[id]]<-e}
@@ -87,10 +87,12 @@ findings_ui<-card(h3('What do the measurements show together?'),
  p('These findings are calculated from the saved archive when this app starts or you change the analysis window. Each network uses its own latest available dates. They are starting points for investigation, not live alerts or identified pollution sources.'),
  fluidRow(column(5,selectInput('finding_days','Analysis window',c('Latest available 7 days'=7,'Latest available 30 days'=30))),
  column(7,selectInput('finding_group','Network and measurement',NULL))),
+ fluidRow(column(6,selectInput('finding_baseline','Preceding baseline',c('30 days'=30,'60 days'=60,'90 days'=90))),column(6,selectInput('finding_timezone','Display times',c('Denver local time (MST / MDT)'='America/Denver','UTC'='UTC')))),
  uiOutput('finding_summary'),
- h3('Episodes to investigate'),p('Episodes join consecutive hourly readings above this site’s preceding 30-day 95th percentile. The table shows up to six episodes and orders peaks only within the selected network, pollutant and units.'),
+ h3('Station-specific episodes to investigate'),p('Each episode joins consecutive high hourly readings at one station, using its selected preceding baseline. The table shows up to six episodes and orders peaks only within the selected network, pollutant and units.'),
  tableOutput('finding_episodes'),selectInput('finding_episode','Choose an episode to investigate',NULL),actionButton('finding_open','Open episode, timing and wind'),
- h3('Did nearby monitors rise together?'),textOutput('finding_shared_summary'),tags$details(tags$summary('See coincident sites and time labels'),tableOutput('finding_shared')),
+ h3('Shared elevation windows'),textOutput('finding_window_summary'),tableOutput('finding_windows'),p('A shared window joins consecutive hourly labels with at least two high sites for the same pollutant and units. It is a descriptive time grouping, not a confirmed independent atmospheric event. Missing data can split windows; separate sources can overlap.'),
+ h3('Did other monitors rise together?'),textOutput('finding_shared_summary'),tags$details(tags$summary('See coincident sites and time labels'),tableOutput('finding_shared')),
  p('Tables show up to 15 coincident time labels; download the readings for the complete results. Counts include only sites with an assessable baseline and a reading at the same UTC label. This tests a shared pattern within a network, not a citywide or regional pollution contribution.'),
  h3('Did different pollutants rise together?'),textOutput('finding_multi_summary'),tags$details(tags$summary('See pollutants, sites and time labels'),tableOutput('finding_multi')),
  p('Each pollutant must exceed its own historical threshold at the same site and UTC label. For CCND, H2S rolling-hour values and PM2.5 hourly blocks have different temporal support. Coincidence does not establish a single plume or source.'),
@@ -99,61 +101,65 @@ findings_ui<-card(h3('What do the measurements show together?'),
  h3('Where are the records incomplete?'),textOutput('finding_gap_summary'),tags$details(tags$summary('See record counts and intervals by site'),tableOutput('finding_gaps')),
  p('These are gaps in the imported archive, not confirmed monitor outages. The longest interval uses consecutive usable records within the selected window; it does not measure missing time before the first or after the last reading. Sparse sampling, missing exports and telemetry can all produce gaps.'),
  div(class='notice',strong('Facility notifications: not assessed. '),'No time-stamped notification archive is loaded. We cannot distinguish episodes with notifications from episodes without notifications.'),
+ tags$details(tags$summary('Compare 30-, 60- and 90-day baselines'),p('The screen window stays fixed. Longer requested baselines may extend beyond the archive; check the actual observed dates and points. Results with too little baseline remain unassessed. This table is a sensitivity check, not a significance test.'),tableOutput('finding_sensitivity')),
  tags$details(tags$summary('Methods, exclusions and reproducible results'),
  p('Hourly CCND and Love My Air series are screened using at least 72 valid baseline readings across at least three dates. The baseline precedes the entire analysis window, so selected high readings never raise their own threshold. Missing and censored values are unassessed. Ties at the percentile are not flagged. Episodes can recur by chance, and successive values are not independent.'),
  p('Fenceline detection-only daily summaries, intermittent laboratory samples and moving mobile measurements are excluded from this automatic hourly screen. Their sampling and detection limits require separate analyses; they remain available in Explore, Compare and Facilities. This is not a ranking of all pollutants or monitoring networks.'),
  p('The readings download includes every loaded hourly pollutant in the selected network, with baseline settings, so both site and pollutant coincidences can be reproduced.'),tableOutput('finding_status'),downloadButton('finding_export','Download assessed and unassessed readings'),downloadButton('finding_status_export','Download screening settings and coverage')))
 
 about_ui<-card(h3('About this observatory'),
- p('Created and maintained by Priyanka, the sole contributor. This is an independent research resource, not an official City of Denver, CDPHE or facility service. The portal displays saved archives; it does not continuously collect data or send health alerts.'),
- p('Suggested citation: Priyanka. Denver Air Quality Observatory. Include the date you accessed the portal and the source dataset, reporting period and downloaded settings used in your analysis.'),
+ p(strong('Dr Priyanka deSouza'),br(),'University of Colorado Denver'),
+ p('Sole contributor and maintainer. ',tags$a(href='mailto:priyanka.desouza@ucdenver.edu','priyanka.desouza@ucdenver.edu')),
+ p('This is an independent research resource, not an official City of Denver, CDPHE or facility service. The affiliation identifies the contributor; it does not imply institutional endorsement. The portal displays saved archives; it does not continuously collect data or send health alerts.'),
+ p('Suggested citation: deSouza, Priyanka. Denver Air Quality Observatory. Include the date you accessed the portal and the source dataset, reporting period and downloaded settings used in your analysis.'),
  tags$a(href='https://github.com/pdez90/Denver_aq_portal','Code and reproducible pipeline'),' · ',tags$a(href='https://github.com/pdez90/Denver_aq_portal/issues','Report a problem or suggest an improvement'),
- radioButtons('guide_language','Quick-start guide / Guía rápida',c('English'='en','Español'='es'),inline=TRUE),
- conditionalPanel("input.guide_language == 'en'",p('Start in Explore. The map opens with a saved PM2.5 example; choose another pollutant and dates to change it. Automatic findings highlights episodes and shared patterns. Compare opens two-site or all-site analyses. Events adds thresholds and wind. Facilities connects nearby measurements with public records.'),p('A network is a group of monitors. AQI is an index, while concentration measures the amount of a pollutant in air. Stack emissions measure releases from a facility. These quantities are not interchangeable. Blank charts indicate missing coverage, not clean air.')),
- conditionalPanel("input.guide_language == 'es'",div(lang='es',p('Empiece en Explore (Explorar). El mapa muestra un ejemplo de PM2.5 guardado en el archivo. Seleccione otro contaminante y otras fechas para cambiar la vista. Automatic findings (Hallazgos automáticos) muestra episodios y patrones compartidos. Compare (Comparar) permite comparar estaciones. Events (Eventos) añade umbrales y datos del viento. Facilities (Instalaciones) conecta mediciones cercanas con documentos públicos.'),p('Una red es un conjunto de monitores. El AQI es un índice; la concentración mide la cantidad de contaminante en el aire. Las emisiones de una chimenea miden lo que libera una instalación. No son medidas equivalentes. Un gráfico vacío indica falta de datos, no aire limpio. Esta guía está en español; los controles y resultados científicos siguen en inglés.'))))
+ h3('Where to begin'),p('Overview highlights findings from the saved archive. Explore shows monitoring coverage or measured values. Compare lets you examine individual sites and shared patterns. Events adds thresholds and wind. Facilities connects nearby measurements with public records.'),
+ p('A network is a group of monitors. AQI is an index, while concentration measures the amount of a pollutant in air. Stack emissions measure releases from a facility. These quantities are not interchangeable. Blank charts indicate missing coverage, not clean air.'))
 
 register_findings<-function(input,output,session){
  output$home_archive_dates<-renderUI(archive_dates)
- result<-reactive(build_findings(observations,if(is.null(input$finding_days))7L else as.integer(input$finding_days)))
+ result<-reactive(build_findings(observations,if(is.null(input$finding_days))7L else as.integer(input$finding_days),if(is.null(input$finding_baseline))30L else as.integer(input$finding_baseline)))
+ timezone<-reactive(if(is.null(input$finding_timezone))'America/Denver' else input$finding_timezone)
+ timed<-function(x)display_time(x,timezone())
  observe({s<-result()$status;choices<-unique(paste(s$network,s$pollutant,s$unit,sep=' | '));old<-isolate(input$finding_group);updateSelectInput(session,'finding_group',choices=choices,selected=if(length(old)&&old%in%choices)old else 'CCND | PM2.5 | ug/m3')})
  chosen<-reactive({req(input$finding_group);s<-result()$status;s[paste(s$network,s$pollutant,s$unit,sep=' | ')==input$finding_group,]})
  points<-reactive({r<-result();s<-chosen();r$points[r$points$id%in%s$id,]})
  episodes<-reactive({e<-result()$episodes;s<-chosen();if(!nrow(e))return(e);e<-e[e$id%in%s$id,];e[order(-e$peak,e$start,e$id),]})
  output$finding_summary<-renderUI({s<-chosen();req(nrow(s));e<-episodes();p<-points();shared<-coincident_findings(p,'sites');assessed<-sum(s$assessed)
   if(!assessed)return(div(class='finding-lead',strong(paste(s$start[1],'to',s$end[1],'· High readings not assessed')),p('There is not enough preceding baseline data for this automatic screen. Zero assessed readings must not be interpreted as zero high events. Check the coverage and screening settings below, or choose another period in Events.')))
-  top<-if(nrow(e))paste('The largest flagged peak in this measurement group was',round(e$peak[1],2),e$unit[1],'at',e$site[1],'on',e$peak_time[1],'UTC.') else 'No readings exceeded the threshold among the assessed records.'
-  div(class='finding-lead',strong(paste(s$start[1],'to',s$end[1],'· source reporting dates')),p(paste(sum(s$high),'readings crossed their site-specific 95th percentile in',nrow(e),'episodes, among',assessed,'assessed readings at',sum(s$assessed>0),'sites.')),p(top),p(paste('At least two monitors were high together at',nrow(shared),'hourly labels.')),p(paste('Baseline:',s$baseline_start[1],'to',s$baseline_end[1],'. The threshold describes this archive, not a health standard.')))
+  top<-if(nrow(e))paste('The largest flagged peak in this measurement group was',round(e$peak[1],2),e$unit[1],'at',e$site[1],'on',timed(e$peak_time[1]),'.') else 'No readings exceeded the threshold among the assessed records.'
+  div(class='finding-lead',strong(paste(s$start[1],'to',s$end[1],'· source reporting dates')),p(paste(sum(s$high),'readings crossed their site-specific 95th percentile in',nrow(e),'station-specific episodes, among',assessed,'assessed readings at',sum(s$assessed>0),'sites.')),p(top),p(paste('A 95th-percentile screen would flag roughly',round(.05*assessed,1),'of these readings if the earlier distribution stayed representative. This is an expected exceedance count, not a false-alarm estimate or a significance test. Ties, changing weather, many comparisons and correlated observations affect it.')),p(paste('At least two monitors were high together at',nrow(shared),'hourly labels.')),p(paste('Requested baseline:',s$baseline_requested_days[1],'days; usable baseline dates per site range from',min(s$baseline_observed_days),'to',max(s$baseline_observed_days),'.')),p(paste('Baseline:',s$baseline_start[1],'to',s$baseline_end[1],'. The threshold describes this archive, not a health standard.')))
  })
- output$finding_episodes<-renderTable({e<-episodes();if(!nrow(e))return(data.frame(Status=if(sum(chosen()$assessed))'No flagged episodes in the assessed records. Check coverage below.' else 'Not assessed: insufficient preceding baseline.'));setNames(head(e[c('site','start','end','points','peak','unit','threshold')],6),c('Site','Start (UTC)','End (UTC)','High readings','Peak','Units','95th percentile'))},digits=3)
- observe({e<-episodes();updateSelectInput(session,'finding_episode',choices=if(nrow(e))setNames(seq_len(nrow(e)),paste(e$site,e$start,'UTC · peak',round(e$peak,2),e$unit)) else character())})
+ output$finding_episodes<-renderTable({e<-episodes();if(!nrow(e))return(data.frame(Status=if(sum(chosen()$assessed))'No flagged episodes in the assessed records. Check coverage below.' else 'Not assessed: insufficient preceding baseline.'));{d<-head(e[c('site','start','end','points','peak','unit','threshold')],6);d$start<-timed(d$start);d$end<-timed(d$end);setNames(d,c('Site','Start','End','High readings','Peak','Units','95th percentile'))}},digits=3)
+ observe({e<-episodes();updateSelectInput(session,'finding_episode',choices=if(nrow(e))setNames(seq_len(nrow(e)),paste(e$site,timed(e$start),'· peak',round(e$peak,2),e$unit)) else character())})
  show_or_note<-function(d,note){if(nrow(d))head(d,15) else data.frame(Status=note)}
+ output$finding_window_summary<-renderText({s<-chosen();if(!sum(s$assessed))return('Not assessed: insufficient baseline.');paste(nrow(episodes()),'station-specific episodes include',nrow(network_elevation_windows(points())),'shared elevation windows. These counts describe different things and should not be added together.')})
+ output$finding_windows<-renderTable({d<-network_elevation_windows(points());if(!nrow(d))return(data.frame(Status='No shared windows among assessable records.'));d<-d[order(-d$max_sites,-d$peak),];d$start<-timed(d$start);d$end<-timed(d$end);setNames(head(d[c('start','end','hours','max_sites','sites')],8),c('Start','End','Hourly labels','Most sites high together','Sites involved'))})
+ output$finding_sensitivity<-renderTable({s<-chosen();req(nrow(s));do.call(rbind,lapply(c(30L,60L,90L),function(b){x<-build_findings(observations,if(is.null(input$finding_days))7L else as.integer(input$finding_days),b)$status;x<-x[x$id%in%s$id,];setNames(x[c('site','baseline_requested_days','baseline_observed_days','baseline_points','threshold','assessed','high','status')],c('Site','Requested days','Observed days','Baseline points','95th percentile','Assessed readings','High readings','Status'))}))},digits=2,na='Not assessed')
  output$finding_shared_summary<-renderText({s<-chosen();req(nrow(s));if(!sum(s$assessed))return('Not assessed: insufficient preceding baseline.');d<-coincident_findings(points(),'sites');paste(nrow(d),'time labels had high readings at two or more assessable sites.')})
  output$finding_multi_summary<-renderText({s<-chosen();req(nrow(s));p<-result()$points;p<-p[p$network==s$network[1],];if(length(unique(p$pollutant))<2)return('Not assessed: this network has only one loaded hourly pollutant.');if(!any(!is.na(p$flagged)))return('Not assessed: insufficient preceding baseline.');d<-coincident_findings(p,'pollutants');paste(nrow(d),'site/time combinations had at least two pollutants above their own thresholds.')})
  output$finding_peer_summary<-renderText({d<-persistent();if(!nrow(d))return('Not assessed: too few simultaneously observed sites.');x<-d[which.max(d$`Median site minus peers`),];s<-chosen();paste(x$Site,'had the highest median site-minus-peer difference in this window:',round(x$`Median site minus peers`,2),s$unit[1],'across',x$`Matched hours`,'matched hours. This is a descriptive comparison, not an attribution.')})
  output$finding_gap_summary<-renderText({s<-chosen();req(nrow(s));g<-result()$gaps;g<-g[g$Network==s$network[1]&g$Pollutant==s$pollutant[1],];p<-g$`Longest interval between readings (hours)`;if(!any(is.finite(p)))return('Not enough consecutive records to calculate an interval.');paste('The longest interval between usable imported readings was',round(max(p,na.rm=TRUE),1),'hours. See the site-level table for coverage.')})
- output$finding_shared<-renderTable(show_or_note(coincident_findings(points(),'sites'),'No simultaneous highs among assessable sites in this selection. This does not rule out a shared episode during missing periods.'))
- output$finding_multi<-renderTable({s<-chosen();req(nrow(s));p<-result()$points;p<-p[p$network==s$network[1],];show_or_note(coincident_findings(p,'pollutants'),'No assessable simultaneous highs across two pollutants at a site. Networks with only one loaded pollutant cannot be assessed.')})
+ output$finding_shared<-renderTable(show_or_note(display_coincidences(coincident_findings(points(),'sites'),timezone()),'No simultaneous highs among assessable sites in this selection. This does not rule out a shared episode during missing periods.'))
+ output$finding_multi<-renderTable({s<-chosen();req(nrow(s));p<-result()$points;p<-p[p$network==s$network[1],];show_or_note(display_coincidences(coincident_findings(p,'pollutants'),timezone()),'No assessable simultaneous highs across two pollutants at a site. Networks with only one loaded pollutant cannot be assessed.')})
  persistent<-reactive(persistent_findings(points()))
  output$finding_persistent<-renderTable({d<-persistent();if(nrow(d)){d<-d[order(-d$`Median site minus peers`),];d$id<-NULL;d$Group<-NULL};show_or_note(d,'Insufficient simultaneous coverage for a fixed set of at least four sites.')},digits=2)
  output$finding_gaps<-renderTable({s<-chosen();r<-result()$gaps;r<-r[r$Network%in%s$network&r$Site%in%s$site&r$Pollutant%in%s$pollutant,];r$Network<-NULL;r$Pollutant<-NULL;r},digits=1,na='Not assessable')
  output$finding_status<-renderTable(chosen(),digits=3)
- output$finding_export<-downloadHandler(function()'automatic_findings_readings.csv',function(file){selected<-chosen();req(nrow(selected));r<-result();d<-r$points[r$points$network==selected$network[1],];s<-r$status;d<-merge(d,s[c('id','baseline_start','baseline_end','baseline_points')],by='id');d$screen_method<-'Above preceding 30-day 95th percentile; minimum 72 baseline points across 3 dates';write.csv(d,file,row.names=FALSE,na='')})
+ output$finding_export<-downloadHandler(function()'automatic_findings_readings.csv',function(file){selected<-chosen();req(nrow(selected));r<-result();d<-r$points[r$points$network==selected$network[1],];s<-r$status;d<-merge(d,s[c('id','baseline_start','baseline_end','baseline_points','baseline_observed_days','baseline_requested_days')],by='id');d$screen_method<-paste('Above preceding',unique(s$baseline_requested_days),'day 95th percentile; minimum 72 baseline points across 3 dates');d$display_time<-timed(d$time);d$display_timezone<-timezone();write.csv(d,file,row.names=FALSE,na='')})
  output$finding_status_export<-downloadHandler(function()'automatic_findings_settings.csv',function(file)write.csv(chosen(),file,row.names=FALSE,na=''))
  observeEvent(input$finding_open,{
   e<-episodes();i<-suppressWarnings(as.integer(input$finding_episode));req(length(i)==1,!is.na(i),i>=1,i<=nrow(e));e<-e[i,];s<-chosen();s<-s[s$id==e$id,]
-  updateTabsetPanel(session,'view',selected='Events');updateSelectInput(session,'event_view',selected='screen')
-  if(identical(input$screen_network,e$network))updateSelectizeInput(session,'screen_id',choices=series_choices(series_catalog[series_catalog$network==e$network,]),selected=e$id,server=TRUE) else {session$userData$screen_pending<-e$id;updateSelectInput(session,'screen_network',selected=e$network)}
-  updateDateRangeInput(session,'screen_dates',start=s$start,end=s$end);updateSelectInput(session,'screen_method',selected='percentile');updateSelectInput(session,'screen_percentile',selected=.95);updateSelectInput(session,'screen_average',selected='native');updateSelectInput(session,'screen_background',selected='own');updateNumericInput(session,'screen_baseline',value=30);updateNumericInput(session,'screen_minimum',value=72);updateTabsetPanel(session,'screen_detail_view',selected='Timing & wind')
-  showNotification(paste('Selected episode:',e$start,'UTC. The full analysis window is retained so its baseline and threshold stay the same.'),duration=10)
+  open_event_from_finding(input,session,e,s,timezone())
  })
  observeEvent(input$finding_compare,{s<-chosen();req(nrow(s));updateTabsetPanel(session,'view',selected='Compare');updateRadioButtons(session,'compare_view',selected='network');updateSelectInput(session,'nc_measure',selected=paste(s$pollutant[1],s$unit[1],sep=' | '));updateDateRangeInput(session,'nc_dates',start=s$start[1],end=s$end[1]);updateSelectInput(session,'nc_interval',selected='hourly')})
  output$archive_coverage<-renderTable(archive_coverage,digits=0)
  output$fence_audit<-renderTable(fence_breakdown,digits=2)
  output$fence_audit_export<-downloadHandler(function()'fenceline_record_classification.csv',function(file)write.csv(fence_audit,file,row.names=FALSE,na=''))
  for(key in c('near','compare','events','facilities','coverage','download','findings','about'))local({k<-key;observeEvent(input[[paste0('home_',k)]],{
-  destination<-switch(k,near='Explore',compare='Compare',events='Events',facilities='Facilities',coverage='Data & methods',download='Data & methods',findings='Explore',about='Data & methods')
+  destination<-switch(k,near='Explore',compare='Compare',events='Events',facilities='Facilities',coverage='Data & methods',download='Data & methods',findings='Overview',about='Data & methods')
   updateTabsetPanel(session,'view',selected=destination)
-  if(k%in%c('near','findings'))updateSelectInput(session,'explore_view',selected=if(k=='near')'map' else 'findings')
+  if(k=='near')updateSelectInput(session,'explore_view',selected='map')
   if(k%in%c('coverage','download','about'))updateSelectInput(session,'data_view',selected=if(k=='about')'about' else 'coverage')
   if(k=='compare')updateRadioButtons(session,'compare_view',selected='network')
   if(k=='events')updateSelectInput(session,'event_view',selected='screen')

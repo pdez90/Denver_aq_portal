@@ -14,7 +14,7 @@ fence_ui <- tabPanel("Fenceline comparison",card(
  column(4,selectInput("fence_metric","Plot",c("Detected-value daily median (ppb)"="median_detected_ppb","Above-detection fraction (%)"="detection_percent","Detected-value daily maximum (ppb)"="maximum_ppb")))),
  selectInput("fence_path","Monitoring path",c("All paths"="all")),
  p("Choose one monitoring path to separate overlapping points, or keep All paths to see the full facility record. A path is the line along which the instrument measures the air. The daily median is the middle value among detected readings that day; values below detection and missing readings remain gaps rather than zeros."),
- plotOutput("fence_plot",height="480px"),
+ textOutput("fence_detection_context"),plotOutput("fence_plot",height="480px"),
  h3("Coverage and detection by path"),tableOutput("fence_summary"),
  h3("Detection limits from source packets"),tableOutput("fence_mdl"),
  downloadButton("fence_export","Download daily path summaries"),
@@ -25,6 +25,7 @@ fence_ui <- tabPanel("Fenceline comparison",card(
 register_fenceline <- function(input,output,session) {
  selected<-reactive({req(input$fence_pollutant,length(input$fence_dates)==2);d<-fence_daily;if(!is.null(input$facility_site)&&input$facility_site %in% d$facility)d<-d[d$facility==input$facility_site,];d[d$pollutant==input$fence_pollutant & d$date>=as.character(input$fence_dates[1])&d$date<=as.character(input$fence_dates[2]),]})
  observeEvent(input$facility_site,{d<-fence_locations;if(!is.null(input$facility_site))d<-d[d$facility==input$facility_site,];updateSelectInput(session,"fence_path",choices=c("All paths"="all",sort(unique(d$path))),selected="all")})
+ output$fence_detection_context<-renderText({d<-selected();if(!is.null(input$fence_path)&&input$fence_path!='all')d<-d[d$path==input$fence_path,];det<-sum(d$detected_records);below<-sum(d$below_detection_records);other<-sum(d$missing_or_other_flags);paste('Detection frequency:',if(det+below>0)paste0(round(100*det/(det+below),2),'%') else 'not assessed','of records classified as detected or below detection;',format(det,big.mark=','),'detected,',format(below,big.mark=','),'below detection, and',format(other,big.mark=','),'missing/other flags. Missing or flagged records are excluded from this percentage; absent source records cannot be counted.')})
  output$fence_plot<-renderPlot({
   d<-selected();if(!is.null(input$fence_path)&&input$fence_path!="all")d<-d[d$path==input$fence_path,];req(input$fence_metric);validate(need(nrow(d)>0,"No records for this selection."))
   d$detection_percent<-ifelse(d$detected_records+d$below_detection_records>0,100*d$detected_records/(d$detected_records+d$below_detection_records),NA_real_)

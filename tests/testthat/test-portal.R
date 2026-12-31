@@ -39,9 +39,9 @@ testthat::test_that('event methods exclude selected dates, preserve unknowns and
  d$interval<-'daily';r<-env$screen_series(d,'2026-01-01','2026-01-01','health');testthat::expect_true(is.na(r$data$flagged))
 })
 
-testthat::test_that('five sections and shared app outputs work with multiple networks',{
+testthat::test_that('overview and shared app outputs work with multiple networks',{
  html<-htmltools::renderTags(env$ui)$html
- for(label in c('Explore','Compare','Events','Facilities','Data &amp; methods'))testthat::expect_true(grepl(label,html,fixed=TRUE))
+ for(label in c('Overview','Explore','Compare','Events','Facilities','Data &amp; methods'))testthat::expect_true(grepl(label,html,fixed=TRUE))
  testthat::expect_false(grepl('Open CCND comparisons',html,fixed=TRUE))
  ids<-env$series_catalog
  lma_a<-ids$id[ids$network=='Love My Air'&ids$station=='Bruce Randolph M&H'][1]

@@ -37,9 +37,10 @@ source("R/facility_context.R",local=TRUE)
 source("R/regulations.R",local=TRUE)
 source("R/satellite.R",local=TRUE)
 source("R/findings.R",local=TRUE)
+source("R/overview.R",local=TRUE)
 source("R/portal.R",local=TRUE)
 ui <- fluidPage(
- title = "Denver Air Quality Observatory | Priyanka",
+ title = "Denver Air Quality Observatory | Dr Priyanka deSouza",
  tags$head(tags$style(HTML("
  body{background:#f4f5ef;color:#153846;font:16px/1.55 system-ui,sans-serif}
  .container-fluid{max-width:1170px;padding:20px} .hero{background:#103c46;color:white;padding:26px 30px;border-radius:15px;margin-bottom:18px}
@@ -54,6 +55,7 @@ ui <- fluidPage(
  .cluster-count{background:#edf3f5;border:2px solid #526b77;color:#153846;border-radius:10px;text-align:center;font:12px/17px system-ui;padding:3px;box-shadow:0 1px 4px #8899a0}.cluster-count strong{font-size:16px}.neutral-cluster{background:transparent}
  details>summary{cursor:pointer;color:#00675e;font-weight:600;margin:4px 0}details>summary::before{content:'+ ';display:inline-block;width:1em}details[open]>summary::before{content:'− '}details>summary:focus-visible{outline:2px solid #087f78;outline-offset:3px}
  .facility-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.section-intro{margin:18px 0 14px}
+ .hero .history-notice{font-size:13px;margin-top:8px;color:#d4e7e7}.hero a{color:#a2e4cc;text-decoration:underline}.overview-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.overview-cards .cardbox{margin:8px 0}.unavailable-network{opacity:.45}.overview-cards h3{font-size:19px}
  .hero{padding:14px 24px;margin-bottom:10px}.hero h1{font-size:30px;margin:5px 0}.hero p{margin:0}
  .home-metrics .metric{padding:8px 12px;margin:8px 0}.home-metrics .metric strong{font-size:25px}.home-metrics{gap:8px}
  .quick-questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:14px 0}.quick-questions .btn{text-align:left;padding:12px}
@@ -62,10 +64,12 @@ ui <- fluidPage(
  .finding-lead{font-size:18px;border-left:4px solid #087f78;padding:12px 16px;background:#eff8f4}.muted{font-size:13px;color:#47606a}
  .notice{padding:12px 16px;background:#fff0d5;border-left:4px solid #ba6c22}
  "))),
- div(class="hero",div(class="labeltop","INDEPENDENT RESEARCH • PRIYANKA"),h1("Denver Air Quality Observatory"),
- p("Understanding air pollution across Denver and Commerce City.")),
+ div(class="hero",div(class="labeltop","INDEPENDENT RESEARCH • Dr Priyanka deSouza • University of Colorado Denver"),h1("Denver Air Quality Observatory"),
+ p("Understanding air pollution across Denver and Commerce City."),
+ p(class="history-notice","Historical measurements · Coverage varies by network · No live air quality alerts. ",tags$a(href="https://www.airnow.gov/","Current conditions: AirNow"))),
  div(id="portal-loading",role="status",`aria-live`="polite","Loading saved measurements and maps…"),
  tags$script(HTML("$(document).on('shiny:idle',function(){$('#portal-loading').hide();}).on('shiny:busy',function(){$('#portal-loading').show().text('Updating the selected measurements…');}).on('shiny:disconnected',function(){$('#portal-loading').show().text('Connection lost. Reload this page to reconnect.');});")),
+ tags$script(HTML("Shiny.addCustomMessageHandler('master-network-availability', function(msg){var names=msg.available || []; document.querySelectorAll('#master_networks input').forEach(function(el){var available=names.indexOf(el.value)>=0; el.disabled=!available; var label=el.closest('label'); if(label){label.classList.toggle('unavailable-network',!available);label.title=available?'':'No records for the selected dates, pollutant and units';}});});")),
  portal_navigation(
  master_ui, unusual_ui,
  tabPanel("Monitor map",
@@ -100,7 +104,7 @@ ui <- fluidPage(
  tableOutput("hms"),p("Smoke aloft may never reach the ground. Review surface PM₂.₅ and weather before attributing an episode to smoke."),
  h3("Denver County daily AQI"),selectInput("yr","Year",2025:2023),plotOutput("annual",height="250px"),tableOutput("drivers"))),
  tabPanel("Data and methods",card(h3("Download the evidence"),
- p("Sole contributor: Priyanka. This is an independent research prototype, not an official City of Denver service. No live feed or automated refresh is enabled."),
+ p("Sole contributor: Dr Priyanka deSouza, University of Colorado Denver. This is an independent research prototype, not an official City of Denver service. No live feed or automated refresh is enabled."),
  tags$a(href="https://github.com/pdez90/Denver_aq_portal", "Source code and reproducible pipeline"),
  selectInput("dataset","Table",download_tables),
  downloadButton("export","Download CSV"),h3("Source records"),
@@ -118,6 +122,7 @@ server <- function(input,output,session){
  register_regulations(input,output,session)
  register_satellite(input,output,session)
  register_findings(input,output,session)
+ register_overview(input,output,session)
  register_portal(input,output,session)
  register_cdphe(input,output,session)
  register_correlation(input,output,session)
