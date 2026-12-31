@@ -30,15 +30,45 @@ network_pair_table<-function(z,method='spearman',changes=FALSE){
   distance_km=haversine_km(z$meta$lat[a],z$meta$lon[a],z$meta$lat[b],z$meta$lon[b]),median_absolute_difference=if(n)median(abs(m[ok,a]-m[ok,b])) else NA_real_)
  }))
 }
+# Insert explicit missing rows across absent time labels so plots never bridge archive gaps.
+network_plot_grid<-function(z){
+ t<-as.POSIXct(z$time,format='%Y-%m-%d %H:%M:%S',tz='UTC');m<-z$values
+ if(length(t)>1){i<-which(diff(as.numeric(t))>if(z$daily)86400 else 3600)
+  if(length(i)){extra<-t[i]+if(z$daily)43200 else 1800;all<-sort(c(t,extra));out<-matrix(NA_real_,length(all),ncol(m),dimnames=list(NULL,colnames(m)));out[match(t,all),]<-m;t<-all;m<-out}
+ };list(time=t,values=m)
+}
+plot_network_series<-function(z,style='overlay',tz='America/Denver'){
+ g<-network_plot_grid(z);t<-g$time;m<-g$values
+ if(!length(t)||!any(is.finite(m))){plot.new();text(.5,.5,'No numeric measurements in this period.');return(invisible(NULL))}
+ if(!z$daily)attr(t,'tzone')<-tz
+ cols<-grDevices::hcl.colors(ncol(m),'Dark 3');labels<-if(length(unique(z$meta$network))==1)z$meta$station else paste(z$meta$network,z$meta$station,sep=' · ');yl<-if(z$meta$unit[1]=='AQI')paste(z$meta$pollutant[1],'(index)') else paste(z$meta$pollutant[1],z$meta$unit[1]);xl<-if(z$daily)'Source reporting date' else paste('Time ·',tz)
+ if(style=='panels'){
+  par(mfrow=c(ceiling(ncol(m)/2),min(2,ncol(m))),mar=c(3,4,2,1),oma=c(2,0,0,0),mgp=c(2.3,.7,0),cex=.9)
+  for(j in seq_len(ncol(m))){plot(t,m[,j],type='o',pch=16,cex=.8,lwd=1.6,col=cols[j],ylim=range(m,finite=TRUE),main=labels[j],xlab='',ylab=yl,cex.main=.9);grid(col='#e9eeee')}
+  mtext(xl,side=1,outer=TRUE,line=.5,cex=.85)
+ }else{
+  layout(matrix(c(1,2),2,1),heights=c(4,max(1,ceiling(ncol(m)/2)*.4)))
+  par(mar=c(4,4.5,1,1),mgp=c(2.8,.8,0));plot(t,m[,1],type='n',ylim=range(m,finite=TRUE),xlab=xl,ylab=yl);grid(col='#e9eeee')
+  for(j in seq_len(ncol(m)))lines(t,m[,j],type='o',pch=16+(j-1)%%3,cex=.85,lwd=1.8,col=cols[j])
+  par(mar=c(0,1,0,1));plot.new();legend('center',legend=labels,col=cols,lty=1,lwd=2,pch=16+(seq_len(ncol(m))-1)%%3,cex=.8,ncol=min(2,ncol(m)),bty='n')
+ }
+}
+open_network_comparison<-function(session,pollutant,unit,start,end,daily=FALSE){
+ updateTabsetPanel(session,'view',selected='Compare');updateRadioButtons(session,'compare_view',selected='network');updateSelectInput(session,'nc_measure',selected=paste(pollutant,unit,sep=' | '));updateDateRangeInput(session,'nc_dates',start=start,end=end);updateSelectInput(session,'nc_interval',selected=if(daily)'daily' else 'hourly')
+}
 network_ui<-card(h3('Do sites rise together?'),
  p('Choose a pollutant and dates, then review the selected sites. The colored grid compares each pair of sites. Farther down, choose one site to see how its readings differ from the other selected monitors. Start with nearby, comparable monitors; distant sites or several paths at one facility can distort the shared pattern.'),
  fluidRow(column(5,selectInput('nc_measure','Pollutant and units',sort(unique(paste(series_catalog$pollutant,series_catalog$unit,sep=' | '))),selected='PM2.5 | ug/m3')),
  column(7,dateRangeInput('nc_dates','Comparison dates',start='2026-03-25',end='2026-03-31'))),
  selectInput('nc_interval','Time matching',c('Hourly UTC labels'='hourly','Daily source reporting dates'='daily')),
- selectizeInput('nc_sites','Sites / paths to compare',NULL,multiple=TRUE),actionButton('nc_select','Select all sites with enough data'),' ',actionButton('nc_latest','Latest available 7 days'),
+ selectizeInput('nc_sites','Sites / paths to compare',NULL,multiple=TRUE,width='100%'),actionButton('nc_select','Select all sites with enough data'),' ',actionButton('nc_latest','Latest available 7 days'),
  p('Changing dates or measurement reselects sites with enough data; you can then edit the selection. Hourly comparisons require 24 pairs; daily comparisons require seven. Daily hourly-monitor means need 18 readings. Censored fenceline summaries are excluded here. Daily source clocks and summary methods still differ.'),
  textOutput('nc_status'),tags$details(tags$summary('Site key, coverage and methods'),tableOutput('nc_inventory')),
  leafletOutput('nc_map',height='270px'),
+ h3('Watch the monitors together'),p('Each color is a monitor on the same time and value scales. Look for peaks at similar times. Switch to separate panels if lines overlap. Missing readings break the lines; no values are filled in.'),
+ fluidRow(column(6,radioButtons('nc_plot_style','Time-series layout',c('Overlay all selected monitors'='overlay','Separate panels, same scale'='panels'),inline=TRUE)),column(6,selectInput('nc_timezone','Chart times',c('Denver local time (MST / MDT)'='America/Denver','UTC'='UTC')))),
+ uiOutput('nc_series_ui'),textOutput('nc_series_method'),
+ h3('How closely do the patterns match?'),
  fluidRow(column(6,selectInput('nc_method','Correlation',c('Spearman (rank)'='spearman','Pearson (linear)'='pearson'))),column(6,selectInput('nc_signal','Compare',c('Measured levels'='level','Changes between consecutive hours/dates'='change')))),
  plotOutput('nc_heatmap',height='430px'),
  p('Numbers in cells are correlation and matched count n. Gray cells are unavailable, constant, or too sparse. Differences in pairwise coverage mean correlations may describe different times. Change correlations reduce the influence of persistent levels; they do not remove all weather or daily-cycle effects.'),
@@ -72,6 +102,9 @@ register_network_compare<-function(input,output,session){
  output$nc_status<-renderText({a<-z();paste(ncol(a$values),'selected sites;',nrow(a$values),'time labels;',sum(is.finite(a$values)),'eligible values. Sites with no overlap stay visible as missing. Use the coverage table to remove stale sites.')})
  output$nc_map<-renderLeaflet({d<-z()$meta;leaflet()|>addTiles()|>fitBounds(min(d$lon)-.01,min(d$lat)-.01,max(d$lon)+.01,max(d$lat)+.01)|>addCircleMarkers(lng=d$lon,lat=d$lat,radius=8,color='#005A70',fillOpacity=.85,label=paste(seq_len(nrow(d)),d$network,d$station))})
  output$nc_pairs<-renderTable(pairs(),digits=3,na='Unavailable')
+ output$nc_series_ui<-renderUI(plotOutput('nc_series',height=paste0(if(identical(input$nc_plot_style,'panels'))max(450,ceiling(length(selected_ids())/2)*210) else 550,'px')))
+ output$nc_series<-renderPlot({plot_network_series(z(),if(is.null(input$nc_plot_style))'overlay' else input$nc_plot_style,if(is.null(input$nc_timezone))'America/Denver' else input$nc_timezone)},res=110)
+ output$nc_series_method<-renderText({a<-z();paste('Methods:',paste(unique(a$meta$method),collapse='; '),'. A shared peak does not establish a common source. AQI remains an index; hourly rolling products are not identical to independent block averages.')})
  output$nc_heatmap<-renderPlot({a<-z();p<-pairs();n<-ncol(a$values);m<-matrix(NA_real_,n,n);counts<-matrix(0L,n,n);for(k in seq_len(nrow(p))){i<-p$first[k];j<-p$second[k];m[i,j]<-m[j,i]<-p$r[k];counts[i,j]<-counts[j,i]<-p$pairs[k]};diag(m)<-1;diag(counts)<-colSums(is.finite(a$values))
   par(mar=c(4,4,2,1));plot(c(.5,n+.5),c(.5,n+.5),type='n',xlab='Site number (see site key)',ylab='Site number',axes=FALSE,asp=1);axis(1,at=seq_len(n),labels=if(n<=8)a$meta$station else seq_len(n),cex.axis=.8);axis(2,at=seq_len(n),labels=if(n<=8)a$meta$station else seq_len(n),las=1,cex.axis=.8);cols<-colorRampPalette(c('#9F3300','#FFFFFF','#005A70'))(101)
   for(i in seq_len(n))for(j in seq_len(n)){r<-m[i,j];rect(i-.49,j-.49,i+.49,j+.49,col=if(is.finite(r))cols[round((r+1)*50)+1] else '#DDDDDD',border='white');if(n<=15)text(i,j,if(i==j)'—' else if(is.finite(r))sprintf('%.2f\nn=%d',r,counts[i,j]) else paste0('NA\nn=',counts[i,j]),cex=if(n>8).55 else .8,col=if(is.finite(r)&&abs(r)>.6)'white' else '#153846')};title(paste(input$nc_method,'correlation ·',input$nc_signal))

@@ -21,11 +21,12 @@ master_ui<-tabPanel("Master map",card(
  radioButtons("master_mode","Map mode",c("Monitoring coverage"="coverage","Measured concentrations / AQI"="measurements"),inline=TRUE),
  dateRangeInput("master_dates","Reporting dates",start=min(master_daily$date),end=max(master_daily$date),min=min(master_daily$date),max=max(master_daily$date)),
  conditionalPanel("input.master_mode == 'measurements'",fluidRow(
- column(5,selectInput("master_pollutant","Pollutant",sort(unique(master_daily$pollutant)),selected="PM2.5")),
+ column(5,selectInput("master_pollutant","Pollutant / measurement",setNames(sort(unique(master_daily$pollutant)),ifelse(sort(unique(master_daily$pollutant))=='PM2.5','PM2.5 concentration (CCND)',ifelse(sort(unique(master_daily$pollutant))=='PM2.5 AQI','PM2.5 AQI (Love My Air)',sort(unique(master_daily$pollutant))))),selected="PM2.5")),
  column(3,selectInput("master_unit","Units",NULL)),column(4,actionButton("master_compare","Compare selected site")))),
- textOutput("master_mode_note"),
+ div(class='facility-links',actionButton('master_lma','Show Love My Air AQI'),actionButton('master_ccnd','Show CCND concentrations'),actionButton('master_all','Compare monitors together')),
+ textOutput("master_mode_note"),uiOutput('master_filter_note'),
+ checkboxGroupInput("master_networks","Networks — gray means filtered out, not missing from the portal",choices=master_networks,selected=master_networks,inline=TRUE),
  leafletOutput("master_map",height="420px"),
- checkboxGroupInput("master_networks","Networks — unavailable choices are gray",choices=master_networks,selected=master_networks,inline=TRUE),
  uiOutput("home_archive_dates"),
  home_questions,
  tags$details(tags$summary("How to use the map"),p("Coverage shows imported locations during the selected dates, regardless of pollutant. Measured values filters to one pollutant and unit. Select a marker or search for a site below. Compare selected site opens its comparison with a nearby monitor. An empty selection means no matching records, not clean air.")),
@@ -46,12 +47,23 @@ register_master<-function(input,output,session){
  available<-reactive({req(length(input$master_dates)==2);master_filter(master_daily,input$master_dates,mode(),input$master_pollutant,input$master_unit)})
  observe({session$sendCustomMessage('master-network-availability',list(available=as.list(unique(available()$network))))})
  selected<-reactive({d<-available();d[d$network%in%input$master_networks,]})
+ output$master_filter_note<-renderUI({d<-available();shown<-selected();tagList(
+  if(mode()=='measurements'&&identical(input$master_pollutant,'PM2.5'))p(strong('Love My Air is loaded as PM2.5 AQI, not µg/m³. '),'Select Show Love My Air AQI above to display it. Other gray networks do not have this pollutant/unit combination in the selected period.'),
+  if(mode()=='measurements'&&identical(input$master_pollutant,'PM2.5 AQI'))p('You are viewing Love My Air’s provider AQI archive. CCND concentrations use different units; switch with Show CCND concentrations. AQI is not converted to concentration.'),
+  if(!nrow(shown))div(class='notice',if(nrow(d))'The matching networks are unchecked. Select a network above, or use a Show button to restore its layer.' else 'No records match these dates and measurement. Try a Show button for the network’s available archive dates. This does not mean clean air or a monitor outage.'))})
+ set_map_network<-function(network,pollutant){
+  d<-master_daily[master_daily$network==network&master_daily$pollutant==pollutant,];req(nrow(d));updateRadioButtons(session,'master_mode',selected='measurements');updateSelectInput(session,'master_pollutant',selected=pollutant);updateSelectInput(session,'master_unit',selected=unique(d$unit)[1]);updateCheckboxGroupInput(session,'master_networks',selected=network)
+  dates<-input$master_dates;if(length(dates)!=2||!any(d$date>=as.character(dates[1])&d$date<=as.character(dates[2])))updateDateRangeInput(session,'master_dates',start=min(d$date),end=max(d$date))
+ }
+ observeEvent(input$master_lma,set_map_network('Love My Air','PM2.5 AQI'))
+ observeEvent(input$master_ccnd,set_map_network('CCND','PM2.5'))
+ observeEvent(input$master_all,{d<-selected();if(mode()=='coverage'||!nrow(d)||length(unique(d$pollutant))!=1||length(unique(d$unit))!=1){showNotification('Choose Measured concentrations / AQI and one measurement first.',type='warning');return()};unit<-if(unique(d$unit)=='µg/m³')'ug/m3' else unique(d$unit);a<-series_catalog[series_catalog$pollutant==unique(d$pollutant)&series_catalog$unit==unit,];if(!nrow(a)){showNotification('This selection has no fixed-site comparison series. Mobile route cells remain in Explore.',type='warning');return()};open_network_comparison(session,unique(d$pollutant),unit,input$master_dates[1],input$master_dates[2],all(a$interval=='daily'))})
  output$master_mode_note<-renderText({if(mode()=='coverage')'Historical monitoring coverage: colors identify networks. Grouped numbers count location or route-cell entries, not pollution levels. Coverage does not mean continuous or current operation.' else 'Colors show the mean of available numeric records in the selected units and period, not health categories. Fenceline means include detected values only. Gray markers have no eligible numeric values; different sampling coverage and methods limit comparisons.'})
- observe({d<-selected();locations<-unique(paste(d$network,d$location,sep="|"));old<-isolate(input$master_location);updateSelectizeInput(session,"master_location",choices=setNames(locations,gsub("|"," · ",locations,fixed=TRUE)),selected=if(length(old)&&old %in% locations)old else locations[1],server=TRUE)})
+ observe({d<-selected();locations<-unique(paste(d$network,d$location,sep="|"));old<-isolate(input$master_location);usable<-unique(paste(d$network[d$numeric_records>0],d$location[d$numeric_records>0],sep="|"));updateSelectizeInput(session,"master_location",choices=setNames(locations,gsub("|"," · ",locations,fixed=TRUE)),selected=if(length(old)&&old %in% locations)old else if(length(usable))usable[1] else locations[1],server=TRUE)})
  observeEvent(input$master_map_marker_click,updateSelectizeInput(session,"master_location",selected=input$master_map_marker_click$id))
  selected_rows<-reactive({req(input$master_location);d<-selected();d[paste(d$network,d$location,sep="|")==input$master_location,]})
  selected_id<-reactive({if(mode()=="coverage")return(character());d<-selected_rows();if(!nrow(d)||input$master_pollutant=="All parameters")return(character());network<-d$network[1];a<-series_catalog[series_catalog$station==d$location[1]&series_catalog$pollutant==d$pollutant[1],];if(network!="Facility fenceline")a<-a[a$network==network,];a$id[1]})
- detail<-reactive({d<-selected_rows();id<-selected_id();if(length(id)&&!is.na(id)&&input$master_average=="native"){
+ detail<-reactive({d<-selected_rows();validate(need(nrow(d)>0,"Select a location with matching records."));id<-selected_id();if(length(id)&&!is.na(id)&&input$master_average=="native"){
   x<-get_series(id);x<-x[x$date>=as.character(input$master_dates[1])&x$date<=as.character(input$master_dates[2]),];return(x)
  };d$value<-ifelse(d$numeric_records>0,d$value_sum/d$numeric_records,NA_real_);d$time<-paste(d$date,"00:00:00");d})
  output$master_detail_status<-renderText({d<-selected_rows();if(!nrow(d))return("No selected location.");if(input$master_pollutant=="All parameters")return("Choose one pollutant to show a time series with consistent units.");paste(d$location[1],"·",d$pollutant[1],"·",d$unit[1],". Daily summaries average screened numeric values; fenceline values exclude non-detects. Mobile cells reflect intermittent visits, not continuous sampling.")})

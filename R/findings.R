@@ -85,9 +85,6 @@ persistent_findings<-function(points){
 }
 findings_ui<-card(h3('What do the measurements show together?'),
  p('These findings are calculated from the saved archive when this app starts or you change the analysis window. Each network uses its own latest available dates. They are starting points for investigation, not live alerts or identified pollution sources.'),
- fluidRow(column(5,selectInput('finding_days','Analysis window',c('Latest available 7 days'=7,'Latest available 30 days'=30))),
- column(7,selectInput('finding_group','Network and measurement',NULL))),
- fluidRow(column(6,selectInput('finding_baseline','Preceding baseline',c('30 days'=30,'60 days'=60,'90 days'=90))),column(6,selectInput('finding_timezone','Display times',c('Denver local time (MST / MDT)'='America/Denver','UTC'='UTC')))),
  uiOutput('finding_summary'),
  h3('Station-specific episodes to investigate'),p('Each episode joins consecutive high hourly readings at one station, using its selected preceding baseline. The table shows up to six episodes and orders peaks only within the selected network, pollutant and units.'),
  tableOutput('finding_episodes'),selectInput('finding_episode','Choose an episode to investigate',NULL),actionButton('finding_open','Open episode, timing and wind'),
@@ -95,7 +92,7 @@ findings_ui<-card(h3('What do the measurements show together?'),
  h3('Did other monitors rise together?'),textOutput('finding_shared_summary'),tags$details(tags$summary('See coincident sites and time labels'),tableOutput('finding_shared')),
  p('Tables show up to 15 coincident time labels; download the readings for the complete results. Counts include only sites with an assessable baseline and a reading at the same UTC label. This tests a shared pattern within a network, not a citywide or regional pollution contribution.'),
  h3('Did different pollutants rise together?'),textOutput('finding_multi_summary'),tags$details(tags$summary('See pollutants, sites and time labels'),tableOutput('finding_multi')),
- p('Each pollutant must exceed its own historical threshold at the same site and UTC label. For CCND, H2S rolling-hour values and PM2.5 hourly blocks have different temporal support. Coincidence does not establish a single plume or source.'),
+ p('Each pollutant must exceed its own historical threshold at the same site and UTC label. For CCND, H2S rolling-hour values, PM2.5 hourly blocks and benzene hourly summaries of rolling products have different temporal support. Coincidence does not establish a single plume or source.'),
  h3('Which sites stayed above their peers?'),textOutput('finding_peer_summary'),tags$details(tags$summary('See every site’s matched differences'),tableOutput('finding_persistent')),actionButton('finding_compare','Explore all-site patterns'),
  p('The reference is the median of all other eligible sites in the same network and measurement group. At least three peers and 24 matched hours are required; all selected peers must be present. Positive differences may reflect local conditions, instrument bias or siting. They are not source fractions. AQI differences are index points.'),
  h3('Where are the records incomplete?'),textOutput('finding_gap_summary'),tags$details(tags$summary('See record counts and intervals by site'),tableOutput('finding_gaps')),
@@ -119,9 +116,10 @@ about_ui<-card(h3('About this observatory'),
 register_findings<-function(input,output,session){
  output$home_archive_dates<-renderUI(archive_dates)
  result<-reactive(build_findings(observations,if(is.null(input$finding_days))7L else as.integer(input$finding_days),if(is.null(input$finding_baseline))30L else as.integer(input$finding_baseline)))
+ session$userData$findings_result<-result
  timezone<-reactive(if(is.null(input$finding_timezone))'America/Denver' else input$finding_timezone)
  timed<-function(x)display_time(x,timezone())
- observe({s<-result()$status;choices<-unique(paste(s$network,s$pollutant,s$unit,sep=' | '));old<-isolate(input$finding_group);updateSelectInput(session,'finding_group',choices=choices,selected=if(length(old)&&old%in%choices)old else 'CCND | PM2.5 | ug/m3')})
+ observe({s<-result()$status;choices<-unique(paste(s$network,s$pollutant,s$unit,sep=' | '));old<-isolate(input$finding_group);updateSelectInput(session,'finding_group',choices=choices,selected=if(length(old)&&old%in%choices)old else 'Love My Air | PM2.5 AQI | AQI')})
  chosen<-reactive({req(input$finding_group);s<-result()$status;s[paste(s$network,s$pollutant,s$unit,sep=' | ')==input$finding_group,]})
  points<-reactive({r<-result();s<-chosen();r$points[r$points$id%in%s$id,]})
  episodes<-reactive({e<-result()$episodes;s<-chosen();if(!nrow(e))return(e);e<-e[e$id%in%s$id,];e[order(-e$peak,e$start,e$id),]})

@@ -35,7 +35,7 @@ testthat::test_that('findings render with explicit exclusions and preserve scree
   sent<-list();session$sendInputMessage<-function(inputId,message){sent[[inputId]]<<-message}
   session$setInputs(finding_days='7',finding_group='CCND | PM2.5 | ug/m3',finding_episode='1',screen_network='CCND')
   for(id in c('finding_summary','finding_episodes','finding_shared','finding_multi','finding_persistent','finding_gaps','finding_status','finding_windows','finding_window_summary','finding_sensitivity','finding_shared_summary','finding_multi_summary','finding_peer_summary','finding_gap_summary','archive_coverage','fence_audit'))testthat::expect_false(is.null(output[[id]]),info=id)
-  exported<-read.csv(output$finding_export);testthat::expect_setequal(unique(exported$pollutant),c('PM2.5','Hydrogen sulfide'));testthat::expect_true(all(c('method','screen_method','baseline_start')%in%names(exported)))
+  exported<-read.csv(output$finding_export);testthat::expect_setequal(unique(exported$pollutant),c('PM2.5','Hydrogen sulfide','Benzene'));testthat::expect_true(all(c('method','screen_method','baseline_start')%in%names(exported)))
   session$setInputs(finding_open=1)
   testthat::expect_equal(sent$screen_percentile$value,'0.95');testthat::expect_equal(sent$screen_dates$value$start,'2026-03-25');testthat::expect_equal(sent$screen_dates$value$end,'2026-03-31')
   testthat::expect_equal(sent$screen_background$value,'own');testthat::expect_equal(sent$screen_baseline$value,"30")
@@ -70,7 +70,7 @@ testthat::test_that('baseline sensitivity retains the requested and actual histo
   sent<-list();session$sendInputMessage<-function(inputId,message){sent[[inputId]]<<-message}
   session$setInputs(finding_days='7',finding_baseline='90',finding_timezone='UTC',finding_group='CCND | PM2.5 | ug/m3',finding_episode='1',screen_network='CCND',finding_open=1)
   testthat::expect_equal(sent$screen_baseline$value,'90');testthat::expect_equal(sent$screen_timezone$value,'UTC')
-  session$setInputs(overview_episode=1);testthat::expect_equal(sent$screen_baseline$value,'30');testthat::expect_equal(sent$screen_timezone$value,'America/Denver')
+  session$setInputs(overview_episode=1);testthat::expect_equal(sent$screen_baseline$value,'90');testthat::expect_equal(sent$screen_timezone$value,'UTC')
  })
  html<-as.character(env$ui);testthat::expect_match(html,'priyanka.desouza@ucdenver.edu');testthat::expect_match(html,'University of Colorado Denver');testthat::expect_false(grepl('guide_language|Español|Guía',html))
 })

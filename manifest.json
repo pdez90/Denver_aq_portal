@@ -1886,6 +1886,15 @@
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
     },
+    "data/ccnd_benzene_hourly.rds": {
+      "checksum": "89bd4120b39d32d96faae03904b643d3"
+    },
+    "data/ccnd_benzene_native.rds": {
+      "checksum": "a11086b196ba7ab9ec3f5614653c8500"
+    },
+    "data/ccnd_benzene_sources.csv": {
+      "checksum": "49f94393c29ceb64a7ed42c35d55b4b6"
+    },
     "data/ccnd_stations.csv": {
       "checksum": "b87670c77df60afb61b868e227991483"
     },
@@ -1980,7 +1989,7 @@
       "checksum": "c874a6e86048f94e6a2738f19d9db5ef"
     },
     "data/master_daily.rds": {
-      "checksum": "74cfc07406c4a25118ba870d26cc27d2"
+      "checksum": "77f308509f54c3cae8566324144f0ede"
     },
     "data/ncar_cell_outline.csv": {
       "checksum": "9d2d8d93165226c23530e0e74f171b9b"
@@ -1998,7 +2007,7 @@
       "checksum": "1778334a0765ef10f1723ae0246d2c2f"
     },
     "data/observations.rds": {
-      "checksum": "6af13fbfd587c5d32f8b875b2f441ba0"
+      "checksum": "f795618223a6a255f8001e98fda7d010"
     },
     "data/pm.csv": {
       "checksum": "dff7df1c1251fa8a7431af97ef79c697"
@@ -2049,7 +2058,7 @@
       "checksum": "bca2ae5391f1b89610b3fea53bd5fca2"
     },
     "R/event_screen.R": {
-      "checksum": "a5affc1179dd3faa796570e1a3415d24"
+      "checksum": "90da0da575670db62e642eeea89c07c7"
     },
     "R/facilities.R": {
       "checksum": "daa229cd135d2e4b14a6f2de1a0dccf3"
@@ -2061,13 +2070,13 @@
       "checksum": "197c94c90a53b897d3d05148be93c2dc"
     },
     "R/findings.R": {
-      "checksum": "bab990393577b752caa44a12644cb32a"
+      "checksum": "e8e5a4d023b236a9f52d9a4e9a37f328"
     },
     "R/health.R": {
       "checksum": "1f802b799257063e54101bf62bd524d6"
     },
     "R/master.R": {
-      "checksum": "c862a67ccb339c443d2f967a8233f571"
+      "checksum": "5fbe5489ecc81b80aa338475e883098f"
     },
     "R/model_comparison.R": {
       "checksum": "f116be4ec9c22f2a65072682e0bd9317"
@@ -2076,13 +2085,13 @@
       "checksum": "19533e424d3ab54f03eccc32f011ffab"
     },
     "R/network_compare.R": {
-      "checksum": "f09e28e747bc58a0815d6fae3394f597"
+      "checksum": "5f2785f145683c7b37c9bcbb72a6182e"
     },
     "R/overview.R": {
-      "checksum": "283f93f9ac3b5e6b718a3d0a406f57de"
+      "checksum": "906800bafc91c34d3d6ab31e07cb1ec5"
     },
     "R/portal.R": {
-      "checksum": "7412f5856bcc03983bed77aca473b78f"
+      "checksum": "b599491c5a66cd1ae20663357d05515d"
     },
     "R/regulations.R": {
       "checksum": "44b49dd136891e7a202c164bdd268fb8"

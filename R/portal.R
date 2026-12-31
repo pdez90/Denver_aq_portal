@@ -9,7 +9,7 @@ portal_navigation<-function(...){
    conditionalPanel("input.explore_view == 'map'",div(class='home-map',body('Master map'))),
    conditionalPanel("input.explore_view == 'mobile'",body('CDPHE mobile')),
    conditionalPanel("input.explore_view == 'stationary'",body('CDPHE stationary'))),
-  tabPanel('Compare',p(class='section-intro','Choose the question you want to explore below. Two sites lets you compare individual monitors, while All sites looks for shared patterns across a group. Ground vs NCAR model compares measurements with the model data currently available.'),radioButtons('compare_view','Comparison',c('Two sites'='sites','All sites · regional / local patterns'='network','Ground vs NCAR model'='model'),inline=TRUE),
+  tabPanel('Compare',p(class='section-intro','Choose All sites to overlay monitor time series and look for shared peaks. Two sites gives a detailed pairwise comparison. Ground vs NCAR model compares measurements with the model data currently available.'),radioButtons('compare_view','Comparison',c('All sites · time series and shared patterns'='network','Two sites'='sites','Ground vs NCAR model'='model'),selected='network',inline=TRUE),
    conditionalPanel("input.compare_view == 'network'",network_ui),
    conditionalPanel("input.compare_view == 'sites'",compare_ui),
    conditionalPanel("input.compare_view == 'model'",card(selectInput('model_network','Ground network',c('CCND','Love My Air','Facility fencelines','CDPHE stationary','CDPHE mobile')),

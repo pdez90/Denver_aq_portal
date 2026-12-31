@@ -8,7 +8,7 @@ An R Shiny portal for observations in Denver and nearby Commerce City. [Open the
 
 Overview highlights findings; five other sections organize tasks; networks are selected within them.
 
-- **Overview:** three archive-derived findings open episode/wind, multipollutant and all-site comparisons. A permanent historical-data notice links to AirNow.
+- **Overview:** network-aware findings and a multi-monitor time-series chart open episode/wind, multipollutant and all-site comparisons. Love My Air is the initial selection, with direct CCND PM2.5 and benzene shortcuts. A permanent historical-data notice links to AirNow.
 - **Explore:** coverage mode shows all loaded ambient locations for the selected dates; measurement mode filters to one pollutant and unit and colors recorded-value means. Small sets of sites are zoomed to fit with clustering disabled. Networks without matching data are disabled until dates/parameters change. Neutral cluster badges count locations/cells, not concentrations or AQI. Select a pollutant and a marker (or searchable location) to see its native time series or daily summaries, download the records, and open the selected site in Compare. Mobile route and stationary laboratory detail views are available through the same section selector.
 - **Compare:** a shared site selector supports CCND, Love My Air and all three facility fencelines, plus CDPHE stationary samples. It matches dates and native intervals. Different pollutants or units are allowed with an exploratory warning, separate time-series panels, and fully labeled scatter axes; subtraction and the 1:1 line are restricted to matching pollutant/unit pairs. Hourly matching uses UTC; daily matching uses reporting dates. Maps, distances, nearest compatible sites, matched time series, Pearson/Spearman correlations and residuals accompany downloads. CCND–fenceline H2S comparisons now have Q1 2026 overlap. Daily fenceline medians include detected values only: their selection bias and different sensitivities prevent ranking facility impacts.
 - **Events:** custom dates, last 7/30 calendar days, latest available week/day; 90th/95th/99th percentiles, mean + k SD, median + k scaled MAD, health references and a user threshold. Statistical background is either the site's preceding history or its difference from a compatible reference site. Baseline dates exclude the screen period, minimum counts/dates are enforced, and missing/censored or insufficient data remain unassessed. Contiguous flagged points form episodes. Smoke and regulatory exceptional events are a separate view within Events.
@@ -35,7 +35,7 @@ The About section includes the maintainer’s professional name, university affi
 
 ## Facility evidence, health references and rules
 
-The Overview landing page provides three computed findings and investigation links. Explore provides six question shortcuts; expandable help and the About section explain the sections and common terms. Facilities opens on its map and nearby monitors, with direct buttons for enforcement, permits and air toxics rules. The Compare with selector accepts any nearby fixed-site pollutant; different pollutants or units display an exploratory warning and retain separate scales when opened in Compare. Both selected series and dates carry into that view.
+The Overview landing page provides computed findings for the selected network and measurement, an overlay or same-scale panel chart, and investigation links. Explore provides six question shortcuts; expandable help and the About section explain the sections and common terms. Facilities opens on its map and nearby monitors, with direct buttons for enforcement, permits and air toxics rules. The Compare with selector accepts any nearby fixed-site pollutant; different pollutants or units display an exploratory warning and retain separate scales when opened in Compare. Both selected series and dates carry into that view.
 
 Facilities → **Map, plans and nearby measurements** links an EPA registry-point map to a nearby fixed-site time series and carries its selected dates into Compare or Events. Layouts link to Suncor's Q1 2026 report and the Phillips 66 / Holly monitoring plans. A current Cherokee site plan is not loaded; its EPA reference location and CEMS remain available. Coordinates do not represent verified facility boundaries or individual stacks.
 
@@ -54,7 +54,7 @@ EPA DFR responses are saved under `data/echo/` with URL/hash provenance in `data
 | Dataset | Bundled coverage |
 |---|---|
 | Love My Air | One 28-site network with 4,405 public graph records (3,552 screened numeric); original snapshot retained for quality review only; per-site dates vary, latest valid histories reach December 30, 2026 |
-| CCND | Six stations; January–March 2026; 2,159 source clock labels per pollutant |
+| CCND | Six stations; January–March 2026; PM2.5, H2S and benzene; timing and coverage differ by pollutant |
 | Suncor CEMS | January 2026; 744 H-25 hourly SO₂ records |
 | CDPHE mobile | 334,179 records over 20 deployment dates, April 1–June 9, 2026 |
 | CDPHE stationary | 9,232 parameter records at two sites in 2025 |
@@ -112,6 +112,7 @@ Rscript scripts/build_fenceline.R
 Rscript scripts/build_fenceline.R pipeline/fenceline_raw 1
 Rscript scripts/build_lma_history.R
 Rscript scripts/build_cems.R
+Rscript scripts/build_ccnd_benzene.R
 Rscript scripts/build_observations.R
 Rscript scripts/build_master.R
 Rscript scripts/build_ncar.R
@@ -155,3 +156,12 @@ CCND event analyses default to the selected site's own wind, including coinciden
 The [CCND QAPP](https://www.ccnd-air.com/lib/files/Suncor%20Quality%20Assurance%20Project%20Plan%20017ET-008224-PP-3%20Final%203.5.24.pdf) specifies magnetic-north alignment; the workbook only labels direction as degrees. Preserve the provider reference, with no declination correction, and do not imply equivalence to true-north METAR directions. A wind summary before a reported label does not resolve differing pollutant block/rolling windows or inlet delays. These are descriptive associations, not source attribution.
 
 Two-site cross-pollutant correlations retain each series' original units. AQI is never inverted to concentration. Different pollutant/unit pairs get separate scales and no arithmetic difference, identity line or equivalence claim. All-site regional/local decomposition still requires one pollutant and unit because it subtracts a peer median.
+
+
+## Network access and CCND benzene
+
+Overview now uses the same network/measurement, period, baseline and display-clock controls for its cards, monitor chart and detailed findings. Love My Air measurements remain plotted even when preceding history is insufficient for percentile screening. The map offers explicit Love My Air AQI and CCND concentration buttons and explains filtered-out networks and unchecked layers. AQI is never inverted into concentration. Compare opens on All sites, with overlaid time series or separate panels on one scale before pair correlations; absent hourly/daily labels break plotted lines. Events links directly to the same pollutant's multistation comparison.
+
+The existing, checksum-verified CCND Q1 2026 workbook contains benzene; the earlier importer omitted it. `Rscript scripts/build_ccnd_benzene.R` now imports the `Benzene-1hr` station-specific timestamp/value columns, deriving station names from the sheet header rather than metadata row order. It preserves 74,789 original report records and their timestamps in `ccnd_benzene_native.rds`. Blank, nonnumeric and negative values stay missing; nonexistent spring DST times are retained with a clock flag and excluded from aligned summaries. The source manifest records the original workbook hash and processing method. See [CCND documents](https://www.ccnd-air.com/Documents/).
+
+Benzene reports are asynchronous, generally about ten minutes apart, and already represent one-hour rolling products. For the shared analysis, reports in each UTC clock hour `[label, label + 1 hour)` are averaged only with at least four valid reports spanning 30 minutes. This portal completeness rule is not a regulatory averaging method. The output retains report counts and temporal spans; the label marks the bin start. It is not an independent hourly block concentration or precisely simultaneous with H2S/PM2.5 windows. Map daily summaries use screened native reports; analytical charts use the hourly summaries. Both native and hourly downloads are available on Overview. No missing periods or nondetects are filled. Other CCND source compounds have not yet been imported.

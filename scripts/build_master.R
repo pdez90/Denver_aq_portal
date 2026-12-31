@@ -24,6 +24,8 @@ for(g in c("h2s","pm")){
  }))
  master[[g]]<-reduce(z)
 }
+d<-merge(readRDS('data/ccnd_benzene_native.rds'),loc,by='station')
+master$ccnd_benzene<-reduce(data.frame(network='CCND',location=d$station,lat=d$latitude,lon=d$longitude,date=substr(d$local_time,1,10),pollutant='Benzene',unit='ppb',value=d$value))
 d<-readRDS("data/cdphe_stationary.rds")
 flags<-ifelse(is.na(d$qualifier_codes),"",d$qualifier_codes)
 value<-ifelse(d$qc_code==0 & flags=="",d$parameter_value,NA_real_)
