@@ -5,6 +5,7 @@ ncar_start<-min(as.Date(substr(ncar_pm$local_time,1,10)))
 ncar_end<-max(as.Date(substr(ncar_pm$local_time,1,10)))
 model_ui<-tabPanel("Ground vs model",card(
  h3("Ground PM₂.₅ versus NCAR WRF-Chem"),
+ p("Choose a ground station, dates and an hourly or daily comparison. The first chart shows all six CCND stations together; the charts below focus on your selected station. Look for times when measurements and the model rise together, then inspect their differences. Those differences can reflect model or instrument limitations as well as spatial variation."),
  p(paste("Compare CCND ground observations with archived NCAR CONUS-AQ surface dry PM₂.₅ estimates. Available local dates:",ncar_start,"to",ncar_end,". This is a historical exploratory comparison, not a current forecast or a formal assessment of forecast performance.")),
  div(class="notice","All six CCND stations map to the same 12 km model cell. The model provides one regional-scale time series here, not six independent estimates or fenceline-scale predictions. The finer 4 km product is not imported in this comparison."),
  fluidRow(column(3,selectInput("model_site","Ground station",sites,selected="CM2")),

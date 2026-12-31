@@ -1,6 +1,7 @@
 regulation_ui<-card(h3('Colorado air toxics and refinery rulemaking'),
  p(strong('Reviewed December 30, 2026. '),'This page separates enacted laws, adopted rules and proposals. Hearing schedules and participation deadlines can change; follow the official docket links for current notices.'),
- h4('What governs air toxics now?'),
+ h4('Colorado’s air toxics laws'),
+ p('The statewide air toxics program comes from HB22-1244, Public Protections From Toxic Air Contaminants. It directs the state to collect emissions information and develop health-based standards and controls. HB21-1189 separately requires monitoring and public information at covered facilities. The refinery rulemaking described below is another process, with its own proposals and participation deadlines.'),
  tags$ul(
   tags$li(strong('HB21-1189 — covered-facility monitoring. '),'Requires fenceline monitoring, public reporting and community notification procedures for covered air toxics. These requirements support the Suncor, Phillips 66 and Sinclair / Holly monitoring views. ',source_link('https://leg.colorado.gov/bills/hb21-1189','Enacted law')),
   tags$li(strong('HB22-1244 — statewide air toxics program. '),'Established annual emissions reporting, ambient monitoring and a process for priority contaminants, health-based standards and emission controls. ',source_link('https://leg.colorado.gov/bills/hb22-1244','Enacted law')),

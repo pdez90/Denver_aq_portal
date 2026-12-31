@@ -8,7 +8,7 @@ mobile_pollutants <- c("Benzene","Hydrogen_Sulfide","Hydrogen_Cyanide","Toluene"
 
 mobile_ui <- tabPanel("CDPHE mobile", card(
  h3("Mobile measurements around Commerce City facilities"),
- p("CAT and EMU mobile laboratories • Q2 2026 • 20 deployments across two routes. These are intermittent vehicle measurements, not continuous neighborhood averages."),
+ p("Choose a route, a monitoring date and a pollutant to follow measurements collected by CDPHE’s mobile laboratories. The map shows where the vehicle sampled, and the chart shows how readings changed along the trip. The archive contains 20 deployments across two routes in April–June 2026; it does not provide continuous neighborhood averages."),
  fluidRow(column(5,selectInput("mobile_route","Route",unique(mobile_data$route))),
   column(3,selectInput("mobile_date","Deployment date (source MST)",sort(unique(mobile_data$date[mobile_data$route==mobile_data$route[1]])))),
   column(4,selectInput("mobile_pollutant","Pollutant (ppbV)",setNames(mobile_pollutants,gsub("_"," ",mobile_pollutants))))),
@@ -26,7 +26,7 @@ mobile_ui <- tabPanel("CDPHE mobile", card(
 
 stationary_ui <- tabPanel("CDPHE stationary",card(
  h3("Fixed-site air toxics • 2025"),
- p("Expanded COATTS records for Commerce City and Wheat Ridge: VOCs, carbonyls, metals and PAHs. Source values, sampling duration, units and qualifiers are retained without below-detection substitution."),
+ p("Choose Commerce City or Wheat Ridge, then a measurement family and pollutant. These laboratory results describe samples collected on particular dates, rather than continuous readings. The records include several groups of air toxics, with their original units, sampling durations and quality notes. Results below the detection limit are not replaced with zero."),
  fluidRow(column(4,selectInput("tox_site","Station",unique(stationary_data$site))),
  column(3,selectInput("tox_family","Measurement family",unique(stationary_data$family),selected="VOCs")),
  column(5,selectInput("tox_parameter","Parameter",choices="Benzene"))),

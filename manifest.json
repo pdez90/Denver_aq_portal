@@ -1881,7 +1881,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "cc222316cda798ac1b0b9d7913214fb0"
+      "checksum": "871d1bb9eda07f30a27c2b4dd9bc9c6c"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
@@ -2037,52 +2037,52 @@
       "checksum": "b3b775548810e1f65c90333c8b02145c"
     },
     "R/cdphe.R": {
-      "checksum": "321c0bded0c76343b562bf79ce13156e"
+      "checksum": "abb9efe439daa2fb74e0269395a92e8d"
     },
     "R/compare.R": {
-      "checksum": "cb0365624f9b7bdf6b001a4c86a3aace"
+      "checksum": "b0ee17cd459c5c0276bed9857ef9ecad"
     },
     "R/correlation.R": {
       "checksum": "6b6fb094ea6f499c7f6a8c7aedc456b2"
     },
     "R/event_patterns.R": {
-      "checksum": "fd94f0a00547c0cfbd8b7376da24dc9c"
+      "checksum": "bca2ae5391f1b89610b3fea53bd5fca2"
     },
     "R/event_screen.R": {
-      "checksum": "1f186e8c3004428a8c61db9a36ad3062"
+      "checksum": "ecaa2ef69aba409704827074cb7cfc96"
     },
     "R/facilities.R": {
       "checksum": "daa229cd135d2e4b14a6f2de1a0dccf3"
     },
     "R/facility_context.R": {
-      "checksum": "1b5445a635fda713defac24378d444c0"
+      "checksum": "13c0c0aff1bdfca7cd6623c02b56dc2d"
     },
     "R/fenceline.R": {
-      "checksum": "410f6b98dbc826beee4ed581263b6c8f"
+      "checksum": "9db4c3ca6e4055e2f8e8f679ea2a5b68"
     },
     "R/health.R": {
-      "checksum": "80256296a824bee408518d0809621d9b"
+      "checksum": "1f802b799257063e54101bf62bd524d6"
     },
     "R/master.R": {
-      "checksum": "60769a293fb74b096d226c94e0e98cd8"
+      "checksum": "23eebc97f36e664c93cbf6f5be423d9e"
     },
     "R/model_comparison.R": {
-      "checksum": "5978d041ad8cc76e6f378993b0364ce4"
+      "checksum": "f116be4ec9c22f2a65072682e0bd9317"
     },
     "R/models.R": {
       "checksum": "814d989b7f4a7e782fff9180c4164cf9"
     },
     "R/network_compare.R": {
-      "checksum": "3303912c5c0f09ca25a3b0446c71745a"
+      "checksum": "f09e28e747bc58a0815d6fae3394f597"
     },
     "R/portal.R": {
-      "checksum": "5ccdcbb8f030d9fa508694ce91008f10"
+      "checksum": "7e38383c5d531c17ee25d87925969bc2"
     },
     "R/regulations.R": {
-      "checksum": "014b2bf208bc27df7f9516e2022048ed"
+      "checksum": "44b49dd136891e7a202c164bdd268fb8"
     },
     "R/satellite.R": {
-      "checksum": "0d23bea625576cf1994bdb43fc330236"
+      "checksum": "94d5e11757d027aa8d3eda427271723b"
     },
     "R/series.R": {
       "checksum": "d6bc71ae815249e0ddc5f30e6492c526"

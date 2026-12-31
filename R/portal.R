@@ -3,22 +3,24 @@ portal_navigation<-function(...){
  panels<-list(...);names(panels)<-vapply(panels,function(p)p$attribs$title,character(1))
  body<-function(name)tagList(panels[[name]]$children)
  tabsetPanel(id='view',
-  tabPanel('Explore',selectInput('explore_view','Explore',c('Master map and selected site'='map','Mobile routes and measurements'='mobile','Stationary laboratory samples'='stationary')),
+  tabPanel('Explore',p(class='section-intro','Use the map to find a place of interest. The menu below also opens measurements collected along driving routes and laboratory samples collected at fixed sites.'),selectInput('explore_view','What would you like to explore?',c('Master map and selected site'='map','Mobile routes and measurements'='mobile','Stationary laboratory samples'='stationary')),
    conditionalPanel("input.explore_view == 'map'",body('Master map')),
    conditionalPanel("input.explore_view == 'mobile'",body('CDPHE mobile')),
    conditionalPanel("input.explore_view == 'stationary'",body('CDPHE stationary'))),
-  tabPanel('Compare',radioButtons('compare_view','Comparison',c('Two sites'='sites','All sites · regional / local patterns'='network','Ground vs NCAR model'='model'),inline=TRUE),
+  tabPanel('Compare',p(class='section-intro','Choose the question you want to explore below. Two sites lets you compare individual monitors, while All sites looks for shared patterns across a group. Ground vs NCAR model compares measurements with the model data currently available.'),radioButtons('compare_view','Comparison',c('Two sites'='sites','All sites · regional / local patterns'='network','Ground vs NCAR model'='model'),inline=TRUE),
    conditionalPanel("input.compare_view == 'network'",network_ui),
    conditionalPanel("input.compare_view == 'sites'",compare_ui),
    conditionalPanel("input.compare_view == 'model'",card(selectInput('model_network','Ground network',c('CCND','Love My Air','Facility fencelines','CDPHE stationary','CDPHE mobile')),
     conditionalPanel("input.model_network != 'CCND'",div(class='notice',textOutput('model_network_reason')))),
     conditionalPanel("input.model_network == 'CCND'",body('Ground vs model')))),
-  tabPanel('Events',selectInput('event_view','Event analysis',c('High-reading screens'='screen','Smoke and regulatory exceptional events'='context')),
+  tabPanel('Events',p(class='section-intro','Start by choosing a site and dates, then decide what should count as a high reading. Below the settings, you can explore the flagged readings, their timing and wind conditions, or several pollutants together.'),selectInput('event_view','What would you like to investigate?',c('Find and investigate high readings'='screen','Smoke and regulatory exceptional events'='context')),
    conditionalPanel("input.event_view == 'screen'",event_ui),conditionalPanel("input.event_view == 'context'",body('Smoke & events'))),
-  tabPanel('Facilities',card(h3('Facility evidence'),
+  tabPanel('Facilities',card(h3('Explore a facility'),
+   p('Choose a facility, then use Show to open the information you need. Map, plans and nearby measurements connects the facility to community monitors and provides a starting point for comparisons.'),
    fluidRow(column(6,radioButtons('facility_site','Facility',c('Suncor'='Suncor','Phillips 66'='Phillips 66','Sinclair / Holly'='Sinclair / Holly','Cherokee power station · CEMS'='Cherokee'),inline=TRUE)),
-   column(6,selectInput('facility_kind','Show',c('Fenceline concentrations'='fence','Stack emissions / CEMS'='stack','Map, plans and nearby measurements'='context','Permits and annual emissions'='permits','Compliance and enforcement'='records','Satellite thermal evidence'='satellite')))),
-   p('Fenceline monitors measure ambient concentrations near facility boundaries. CEMS/Part 75 data describe stack emissions. These answer different questions and do not imply that a facility caused a nearby ambient reading.')),
+   column(6,selectInput('facility_kind','Show',c('Fenceline concentrations'='fence','Stack emissions / CEMS'='stack','Map, plans and nearby measurements'='context','Permits and annual emissions'='permits','Compliance and enforcement'='records','Satellite thermal evidence'='satellite'),selected='context'))),
+   div(class='facility-links',actionButton('facility_open_context','Connect measurements and wind'),actionButton('facility_open_records','Violations and enforcement'),actionButton('facility_open_permits','Permits and emissions'),actionButton('facility_open_rules','Air toxics laws and refinery rules')),
+   p('Fenceline monitors measure pollutants in the air near a facility boundary. Continuous emissions monitoring systems, or CEMS, report emissions from stacks. A nearby air measurement alone cannot tell us which facility or other source caused it.')),
    conditionalPanel("input.facility_kind == 'context'",facility_context_ui),
    conditionalPanel("input.facility_kind == 'permits'",facility_permits_ui),
    conditionalPanel("input.facility_kind == 'records'",facility_records_ui),
@@ -28,20 +30,24 @@ portal_navigation<-function(...){
    conditionalPanel("input.facility_kind == 'stack' && input.facility_site == 'Suncor'",body('Facility')),
    conditionalPanel("input.facility_kind == 'stack' && input.facility_site == 'Cherokee'",cherokee_ui),
    conditionalPanel("input.facility_kind == 'stack' && (input.facility_site == 'Phillips 66' || input.facility_site == 'Sinclair / Holly')",card(p('Fenceline data are loaded for this facility. No stack CEMS time series is loaded here; this is a portal coverage limitation, not a conclusion that monitoring or emissions do not exist.')))),
-  tabPanel('Data & methods',selectInput('data_view','Information',c('Health references and standards'='health','Colorado air toxics and rulemaking'='regulations','Coverage and downloads'='coverage','Additional source catalog'='catalog','Model products and forecasts'='models','Love My Air data quality'='quality'),selected='coverage'),
+  tabPanel('Data & methods',p(class='section-intro','Use this section to understand the data behind a chart. Start with Coverage and downloads to check available dates, or choose health references, Colorado rules, and source information from the menu.'),selectInput('data_view','What would you like to learn about?',c('Health references and standards'='health','Colorado air toxics and rulemaking'='regulations','Coverage and downloads'='coverage','Additional source catalog'='catalog','Model products and forecasts'='models','Love My Air data quality'='quality'),selected='coverage'),
    conditionalPanel("input.data_view == 'health'",health_ui),
    conditionalPanel("input.data_view == 'regulations'",regulation_ui),
-   conditionalPanel("input.data_view == 'coverage'",card(h3('What is loaded — and what is missing'),tableOutput('portal_coverage'),p('First and last dates are bounds, not a promise of complete coverage. Use comparison and event controls to see matched counts and gaps. Stationary samples are intermittent; mobile measurements follow routes. AQI and concentration are kept separate.')),body('Data and methods')),
+   conditionalPanel("input.data_view == 'coverage'",card(h3('What is loaded — and what is missing'),tableOutput('portal_coverage'),p('Use this table to choose dates that are available for your network. The first and last dates describe the span of the saved records; there may be gaps between them. Fixed-site laboratory samples are collected on selected dates, while mobile measurements follow driving routes. Compare and Events show how many usable readings remain after your selections.')),body('Data and methods')),
    conditionalPanel("input.data_view == 'catalog'",body('Source catalog')),
    conditionalPanel("input.data_view == 'models'",body('Models & forecasts')),
    conditionalPanel("input.data_view == 'quality'",card(h3('Love My Air data quality'),p('Love My Air is one network across Explore, Compare and Events. These views use the provider graph history; all usable readings from the initial capture fall within site-hours already represented there and are not counted twice. This table preserves status flags from the original capture on December 30, 2026 at 18:22 UTC. Historic graph points have limited quality metadata; capture-time site status is not applied retroactively.'),checkboxInput('all','Include snapshot records that passed screening',FALSE),tableOutput('issues'))))
  )
 }
 register_portal<-function(input,output,session){
+ observeEvent(input$facility_open_context,updateSelectInput(session,'facility_kind',selected='context'))
+ observeEvent(input$facility_open_records,updateSelectInput(session,'facility_kind',selected='records'))
+ observeEvent(input$facility_open_permits,updateSelectInput(session,'facility_kind',selected='permits'))
+ observeEvent(input$facility_open_rules,{updateTabsetPanel(session,'view',selected='Data & methods');updateSelectInput(session,'data_view',selected='regulations')})
  observeEvent(input$facility_site,{if(is.null(input$facility_kind)||input$facility_kind%in%c('fence','stack'))updateSelectInput(session,'facility_kind',selected=if(input$facility_site=='Cherokee')'stack' else 'fence')})
  output$model_network_reason<-renderText({req(input$model_network);switch(input$model_network,
   'Love My Air'='Love My Air is now available in site-to-site comparisons and high-reading screens as provider PM2.5 AQI history. The public history endpoint supplies AQI/NowCast, not PM2.5 mass concentration. The NCAR field is µg/m³, so a defensible model comparison requires the underlying concentration history and matching model dates/grid cells. We do not invert AQI into concentration.',
-  'Facility fencelines'='Loaded fenceline compounds are benzene, H2S and HCN; the imported NCAR field is PM2.5. These are different pollutants. Use Sites and networks to compare CCND H2S with first-quarter fenceline H2S daily summaries.',
+  'Facility fencelines'='Loaded fenceline compounds are benzene, H2S and HCN; the imported NCAR field is PM2.5. These are different pollutants. Choose Two sites above to compare CCND hydrogen sulfide with first-quarter fenceline hydrogen sulfide daily summaries.',
   'CDPHE stationary'='The loaded CDPHE samples measure air toxics in 2025. The imported NCAR field is PM2.5 for March 25–31, 2026. Pollutant and date coverage do not match.',
   'CDPHE mobile'='The loaded mobile routes contain gases sampled in April–June 2026, not the PM2.5 field and dates currently imported from NCAR. A moving-sensor comparison also requires sampling the model along its route.', 'Choose a ground network.')})
  output$portal_coverage<-renderTable({

@@ -4,6 +4,7 @@ satellite_detections$time_utc<-paste(satellite_detections$acq_date,paste0(substr
 satellite_sources<-read.csv('data/satellite_sources.csv',stringsAsFactors=FALSE)
 satellite_nearby<-function(facility,start,end,radius=5){f<-facility_registry[facility_registry$facility==facility,];d<-satellite_detections;d$distance_km<-haversine_km(f$lat,f$lon,d$latitude,d$longitude);d[d$distance_km<=radius&d$acq_date>=as.character(start)&d$acq_date<=as.character(end),]}
 satellite_ui<-card(h3('Satellite thermal evidence around facilities'),
+ p('Choose dates and a distance from the facility reference point. The map shows the selected search area, and the table checks all four facilities using the same settings. Start with the saved December 23–30, 2026 period; other dates may fall outside this snapshot. Open Source coverage and interpretation below to see which satellite products are included.'),
  div(class='notice',strong('Thermal detection does not confirm a flare. '),'Hot pixels can represent other heat sources or false detections. Facility proximity is not attribution, and a missing detection does not show that flaring did not occur.'),
  fluidRow(column(7,dateRangeInput('satellite_dates','Satellite acquisition dates (UTC)',start=min(satellite_sources$source_first),end=max(satellite_sources$source_last))),column(5,sliderInput('satellite_radius','Distance from registry point (km)',min=1,max=10,value=5))),
  textOutput('satellite_status'),leafletOutput('satellite_map',height='380px'),h4('All four facilities — same dates and radius'),tableOutput('satellite_facilities'),

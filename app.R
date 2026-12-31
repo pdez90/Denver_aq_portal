@@ -51,12 +51,25 @@ ui <- fluidPage(
  .table{font-size:14px} .table th{white-space:nowrap}.btn{border-radius:7px;white-space:normal;max-width:100%}
  .linked-view{display:grid;grid-template-columns:42% 58%}.linked-view::before,.linked-view::after{display:none}.linked-view>div{width:100%;float:none}@media(max-width:650px){.linked-view{grid-template-columns:100%}}
  .cluster-count{background:#edf3f5;border:2px solid #526b77;color:#153846;border-radius:10px;text-align:center;font:12px/17px system-ui;padding:3px;box-shadow:0 1px 4px #8899a0}.cluster-count strong{font-size:16px}.neutral-cluster{background:transparent}
+ .facility-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.section-intro{margin:18px 0 14px}
  .notice{padding:12px 16px;background:#fff0d5;border-left:4px solid #ba6c22}
  "))),
  div(class="hero",div(class="labeltop","DENVER AIR QUALITY OBSERVATORY  /  RESEARCH PROTOTYPE"),h1("Air quality across Denver"),
  p(style="color:#a2e4cc", "Created and maintained by Priyanka • Independent research resource"),
- "Historical snapshots from Denver and nearby Commerce City. Each view covers a different period. For current conditions, see ",
+ "Explore saved air-quality measurements from Denver and nearby Commerce City. Available dates vary by source, and the portal does not update continuously. For current conditions, see ",
  tags$a(href="https://www.airnow.gov/",style="color:#a2e4cc", "AirNow"),"."),
+ card(h3("Start here"),
+ p("Begin with Explore to find a monitor and see how its readings change over time. Choose a pollutant and dates, then use Compare to look at another site or Events to investigate high readings."),
+ tags$details(tags$summary("Find the right section for your question"),
+ p(strong("Explore. "),"Find measurements on the map, follow a mobile monitoring route, or browse laboratory samples from fixed sites."),
+ p(strong("Compare. "),"Look at two sites, check whether several sites rise together, or compare available ground measurements with NCAR model estimates."),
+ p(strong("Events. "),"Find readings above a chosen threshold, examine their timing and wind conditions, and check whether several pollutants rose together."),
+ p(strong("Facilities. "),"Choose Suncor, Phillips 66, Sinclair/Holly, or Cherokee to explore monitoring, nearby sites, plans, permits, enforcement records, and satellite observations."),
+ p(strong("Data & methods. "),"Check which dates and pollutants are available, read about health references and Colorado rules, and download the data.")),
+ tags$details(tags$summary("A few terms used throughout the portal"),
+ p("A network is a group of monitors. CCND is the Commerce City–North Denver network around Suncor; Love My Air is a separate community monitoring network. CDPHE is the Colorado Department of Public Health and Environment."),
+ p("A concentration describes how much of a pollutant is in the air. AQI, the Air Quality Index, expresses air quality on an index scale. Stack emissions describe the amount released from a facility. These measures have different units and cannot be treated as interchangeable."),
+ p("Coverage tells you which readings are available. A blank chart may mean that the selected dates or pollutant are missing from the saved data. It does not mean that the air was clean."))),
  portal_navigation(
  master_ui, unusual_ui,
  tabPanel("Monitor map",

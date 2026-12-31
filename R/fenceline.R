@@ -13,7 +13,7 @@ fence_ui <- tabPanel("Fenceline comparison",card(
  column(4,dateRangeInput("fence_dates","Source reporting dates",start="2026-07-01",end="2026-09-30",min="2026-01-01",max="2026-09-30")),
  column(4,selectInput("fence_metric","Plot",c("Detected-value daily median (ppb)"="median_detected_ppb","Above-detection fraction (%)"="detection_percent","Detected-value daily maximum (ppb)"="maximum_ppb")))),
  selectInput("fence_path","Monitoring path",c("All paths"="all")),
- p("Large symbols identify paths; missing and below-detection days remain gaps. Select one path to inspect overlapping points."),
+ p("Choose one monitoring path to separate overlapping points, or keep All paths to see the full facility record. A path is the line along which the instrument measures the air. The daily median is the middle value among detected readings that day; values below detection and missing readings remain gaps rather than zeros."),
  plotOutput("fence_plot",height="480px"),
  h3("Coverage and detection by path"),tableOutput("fence_summary"),
  h3("Detection limits from source packets"),tableOutput("fence_mdl"),

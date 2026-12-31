@@ -9,7 +9,7 @@ set_comparison_site<-function(input,session,side,id){
  }
 }
 compare_ui<-card(h3('Compare sites across networks'),
- p('Choose any two fixed-site series. Compare the same pollutant or explore how different pollutants vary together. Dates and averaging intervals are matched; different pollutants or units use separate scales and a warning. Mobile routes are explored on the map; a moving sensor is not treated as a fixed monitoring station.'),
+ p('Choose a network and site for each side of the comparison, then select your dates. To find a shared date range, select Use overlapping dates. Select Latest common 7 days to open the latest shared week. You can compare the same pollutant or explore whether different pollutants change together; different pollutants or units are shown on separate scales with an explanation. To explore a moving sensor, use Mobile routes and measurements in Explore.'),
  fluidRow(column(6,selectInput('cmp_net_a','First network',unique(series_catalog$network),'CCND'),selectizeInput('cmp_a','First site / measure',NULL)),
  column(6,selectInput('cmp_net_b','Second network',unique(series_catalog$network),'CCND'),selectizeInput('cmp_b','Second site / measure',NULL))),
  fluidRow(column(6,dateRangeInput('cmp_dates','Custom comparison dates',start='2026-01-01',end='2026-03-31')),
@@ -20,7 +20,7 @@ compare_ui<-card(h3('Compare sites across networks'),
  div(class='notice','Daily matching uses source reporting dates. CCND daily values are means; fenceline values are medians of detected one-hour products. Censored readings are not zero and detection-only statistics are biased toward detections. Provider clocks and averaging windows differ. Correlation is exploratory, not source attribution or evidence of health safety.'),
  uiOutput('cmp_warning'),textOutput('cmp_status'),p('Daily matching is automatic when either series is daily. Correlations require at least 24 hourly pairs or seven daily pairs and nonconstant values. A short, autocorrelated record does not establish general relationships or statistical significance.'),plotOutput('cmp_series',height='420px'),tableOutput('cmp_metrics'),
  fluidRow(column(6,plotOutput('cmp_scatter',height='260px')),column(6,conditionalPanel("output.cmp_compatible == 'yes'",plotOutput('cmp_residual',height='260px')),conditionalPanel("output.cmp_compatible == 'no'",h4('How to read this comparison'),p('Use the scatter plot and correlation to explore timing and co-variation. Each time-series panel has its own units and scale. A concentration difference is only meaningful for the same pollutant and units. Similar patterns do not identify a source.')))),
- h3('Nearest compatible sites'),p('Distances use monitor or instrument coordinates. Optical paths cover an area; their instrument-to-station distance is only an approximation.'),tableOutput('cmp_nearby'),
+ h3('Nearest compatible sites'),p('Use this table to find nearby monitors measuring the same pollutant in the same units. Choose one in the site controls above to compare its readings.'),p('Distances use monitor or instrument coordinates. Optical paths cover an area; their instrument-to-station distance is only an approximation.'),tableOutput('cmp_nearby'),
  downloadButton('cmp_export','Download matched measurements'))
 register_compare<-function(input,output,session){
  for(side in c('a','b'))local({s<-side

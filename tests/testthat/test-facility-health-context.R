@@ -42,3 +42,28 @@ testthat::test_that('new linked outputs render for each facility and health sour
   session$setInputs(health_agencies=character());testthat::expect_match(output$health_table$html,'Select at least one source')
  })
 })
+
+testthat::test_that('facility investigation keeps a chosen different pollutant and links to records and rules',{
+ ids<-env$series_catalog
+ a<-ids$id[ids$network=='CCND'&ids$station=='CM2'&ids$pollutant=='Hydrogen sulfide']
+ b<-ids$id[ids$network=='CCND'&ids$station=='CM2'&ids$pollutant=='PM2.5']
+ shiny::testServer(env$server,{
+  sent<-list();session$sendInputMessage<-function(inputId,message){sent[[inputId]]<<-message}
+  session$setInputs(facility_site='Suncor',facility_kind='context',facility_radius=10,facility_series=a,facility_pair=b,
+   facility_context_dates=as.Date(c('2026-01-01','2026-03-31')),cmp_net_a='CCND',cmp_net_b='CCND')
+  testthat::expect_match(output$facility_pair_note$html,'Different pollutants or units')
+  session$setInputs(facility_compare=1)
+  testthat::expect_equal(sent$cmp_a$value,a)
+  testthat::expect_equal(sent$cmp_b$value,b)
+  testthat::expect_equal(sent$cmp_dates$value$start,'2026-01-01')
+  testthat::expect_equal(sent$cmp_dates$value$end,'2026-03-31')
+  testthat::expect_equal(sent$view$value,'Compare')
+  session$setInputs(cmp_a=a,cmp_b=b,cmp_dates=as.Date(c('2026-01-01','2026-03-31')),cmp_interval='hourly')
+  testthat::expect_equal(output$cmp_compatible,'no')
+  testthat::expect_false(grepl('Mean_first_minus_second',output$cmp_metrics,fixed=TRUE))
+  session$setInputs(facility_open_records=1);testthat::expect_equal(sent$facility_kind$value,'records')
+  session$setInputs(facility_open_permits=1);testthat::expect_equal(sent$facility_kind$value,'permits')
+  session$setInputs(facility_open_rules=1);testthat::expect_equal(sent$data_view$value,'regulations');testthat::expect_equal(sent$view$value,'Data & methods')
+  session$setInputs(facility_open_context=1);testthat::expect_equal(sent$facility_kind$value,'context')
+ })
+})

@@ -31,7 +31,7 @@ network_pair_table<-function(z,method='spearman',changes=FALSE){
  }))
 }
 network_ui<-card(h3('Do sites rise together?'),
- p('Choose a pollutant and compatible sites to compare every pair at once. Start with a coherent geographic group; distant sites and multiple paths at one facility can distort a shared-background estimate.'),
+ p('Choose a pollutant and dates, then review the selected sites. The colored grid compares each pair of sites. Farther down, choose one site to see how its readings differ from the other selected monitors. Start with nearby, comparable monitors; distant sites or several paths at one facility can distort the shared pattern.'),
  fluidRow(column(5,selectInput('nc_measure','Pollutant and units',sort(unique(paste(series_catalog$pollutant,series_catalog$unit,sep=' | '))),selected='PM2.5 | ug/m3')),
  column(7,dateRangeInput('nc_dates','Comparison dates',start='2026-03-25',end='2026-03-31'))),
  selectInput('nc_interval','Time matching',c('Hourly UTC labels'='hourly','Daily source reporting dates'='daily')),
@@ -44,7 +44,7 @@ network_ui<-card(h3('Do sites rise together?'),
  p('Numbers in cells are correlation and matched count n. Gray cells are unavailable, constant, or too sparse. Differences in pairwise coverage mean correlations may describe different times. Change correlations reduce the influence of persistent levels; they do not remove all weather or daily-cycle effects.'),
  tags$details(tags$summary('All pair results and distances'),tableOutput('nc_pairs')),downloadButton('nc_pair_export','Download every pair'),
  h3('Shared signal and site-specific departures'),
- p('For each site, background is the median of the OTHER selected sites at the same time. Departure = site reading − that peer median. At least three peers are required. This is a regional-background proxy only when the peer group is geographically and instrumentally appropriate; it is not a measured regional source contribution.'),
+ p('The shared background is estimated from the middle value, or median, of the other selected sites at each time. A site’s departure is its reading minus that background. At least three other sites are needed. This can help you distinguish a change seen across the group from one concentrated at a single site, but it does not measure how much pollution came from local or regional sources.'),
  fluidRow(column(8,selectInput('nc_focus','Site to inspect',NULL)),column(4,selectInput('nc_fraction','Required peer availability',c('100% — fixed peer set'=1,'75% — changing set'=.75,'50% — changing set'=.5),selected=1))),
  textOutput('nc_peer_status'),actionButton('nc_inspect','Inspect this site’s largest departure in Events'),plotOutput('nc_decomposition',height='430px'),tableOutput('nc_departures'),
  p('Positive departures are local-pattern candidates; negative values are retained. Sensor bias, humidity, timing, terrain and a plume affecting several peers can all change this estimate. AQI departures are index-point differences, not pollutant mass or a percent local contribution. No source fractions are calculated.'),

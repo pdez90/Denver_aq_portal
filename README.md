@@ -22,6 +22,8 @@ Statistical k-SD/MAD flags are not proof of a plume or local-source contribution
 
 ## Facility evidence, health references and rules
 
+The Start here guide explains the five sections and common terms. Facilities opens on its map and nearby monitors, with direct buttons for enforcement, permits and air toxics rules. The Compare with selector accepts any nearby fixed-site pollutant; different pollutants or units display an exploratory warning and retain separate scales when opened in Compare. Both selected series and dates carry into that view.
+
 Facilities → **Map, plans and nearby measurements** links an EPA registry-point map to a nearby fixed-site time series and carries its selected dates into Compare or Events. Layouts link to Suncor's Q1 2026 report and the Phillips 66 / Holly monitoring plans. A current Cherokee site plan is not loaded; its EPA reference location and CEMS remain available. Coordinates do not represent verified facility boundaries or individual stacks.
 
 **Permits and annual emissions** identifies permit numbers and selected documented control requirements; it keeps TRI annual reported air-release totals separate from permitted limits, stack measurements and ambient concentrations. ECHO returns only the East Plant TRI history for Suncor in this capture, explicitly labeled as partial. **Compliance and enforcement** shows program-specific statuses, windows, formal actions and primary-source context. Cherokee's 2024 coal-ash settlement is a groundwater/waste matter linked to its separate CACJ registry. Penalties repeated across linked case/source IDs are not summed.

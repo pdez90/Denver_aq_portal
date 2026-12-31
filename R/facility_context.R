@@ -12,14 +12,18 @@ echo_summaries<-function(r){s<-r$EnforcementComplianceSummaries;do.call(rbind,la
 echo_actions<-function(r){a<-r$FormalActions$Action;if(!length(a))return(data.frame(Note='No formal actions returned in this ECHO program window. This is not an all-time compliance finding.'));do.call(rbind,lapply(a,function(x)data.frame(Date=scalar_text(x$ActionDate),Program=scalar_text(x$Statute),Action=scalar_text(x$ActionType),Agency=scalar_text(x$LeadAgency),Penalty=scalar_text(x$PenaltyAmount),Source_ID=scalar_text(x$SourceID))))}
 echo_tri<-function(r){a<-unlist(lapply(r$TRIHistory$Sources,function(x)x$ReleaseYear),recursive=FALSE);if(!length(a))return(data.frame(Note='No TRI air-release history returned for this registry record.'));do.call(rbind,lapply(a,function(x)data.frame(TRI_ID=scalar_text(x$SourceID),Year=scalar_text(x$Year),Reported_air_releases_lb=scalar_text(x$TotalAirEmissions))))}
 facility_context_ui<-card(h3('Facility, nearby measurements and wind'),
- p('Follow one period from the facility map to community measurements and wind analysis. Facility symbols are registry reference points, not property boundaries or stack locations. Nearby measurements alone cannot identify an emission source.'),
+ p('Choose dates and a search distance, then click a monitor on the map or select a site and pollutant beside it. Its readings appear next to the map. Choose a second measurement in Compare with, then open the comparison. You can select a different pollutant to explore whether their patterns coincide. Analyze high readings and wind carries the first site and your dates into event analysis. Facility symbols mark registry reference points, not property boundaries or exact stack locations; nearby readings alone cannot identify a source.'),
  fluidRow(column(6,dateRangeInput('facility_context_dates','Measurement dates',start='2026-01-01',end='2026-03-31')),column(6,sliderInput('facility_radius','Nearby monitor radius (km)',min=1,max=20,value=10,step=1))),
  fluidRow(column(6,leafletOutput('facility_context_map',height='400px')),column(6,selectizeInput('facility_series','Nearby site / pollutant',NULL),textOutput('facility_series_status'),plotOutput('facility_context_series',height='280px'))),
- actionButton('facility_latest','Latest available 7 days'),' ',actionButton('facility_compare','Compare this measurement'),' ',actionButton('facility_events','Analyze high readings and wind'),
+ selectizeInput('facility_pair','Compare with — choose any nearby site and pollutant',NULL),
+ uiOutput('facility_pair_note'),
+ p('Compare the timing of community and fenceline readings, then review local wind and the facility records using the links above. Together these can help you form and check an explanation. A correlation, wind direction or enforcement record on its own does not establish the source of an individual event.'),
+ actionButton('facility_latest','Latest available 7 days'),' ',actionButton('facility_compare','Open comparison'),' ',actionButton('facility_events','Analyze high readings and wind'),
  tags$details(tags$summary('Nearby measurement coverage'),tableOutput('facility_nearby_table')),
  h3('Site plans and monitoring layouts'),uiOutput('facility_plans'),
  p('For attribution, inspect repeated events, compatible upwind/background sites, local wind, travel time, other nearby sources and operating records. CCND wind directions retain the provider’s magnetic-north reference; no automatic true-bearing facility attribution is calculated.'))
-facility_records_ui<-card(h3('Compliance and enforcement records'),
+facility_records_ui<-card(h3('Violations, compliance and enforcement'),
+ p('The first table summarizes the selected facility’s reported compliance status. The next table lists formal actions, followed by links to selected notices or decisions. Check the program and date: an air, water or waste action may address a different issue from the measurement you are investigating.'),
  p('EPA ECHO snapshot retrieved December 30, 2026 (Denver time). Program reporting windows and update lags differ. A notice is an allegation, a settlement is a resolved action with its own terms, and a permit petition is a separate proceeding. Missing records are not proof of no violations.'),
  uiOutput('facility_echo_link'),tableOutput('facility_compliance'),h3('Formal actions in the returned ECHO window'),tableOutput('facility_actions'),textOutput('facility_action_window'),uiOutput('facility_record_detail'),
  source_link('https://echo.epa.gov/help/reports/dfr-data-dictionary','ECHO definitions and limitations'))
@@ -31,6 +35,20 @@ register_facility_context<-function(input,output,session){
  facility<-reactive({req(input$facility_site%in%facility_registry$facility);input$facility_site})
  nearby<-reactive({req(input$facility_radius);facility_nearby(facility(),input$facility_radius)})
  observeEvent(list(input$facility_site,input$facility_radius),{d<-nearby();old<-isolate(input$facility_series);pref<-d$id[d$network=='CCND'&d$pollutant=='Hydrogen sulfide'];updateSelectizeInput(session,'facility_series',choices=series_choices(d),selected=if(length(old)&&old%in%d$id)old else if(length(pref))pref[1] else d$id[1],server=TRUE)})
+ observeEvent(list(input$facility_series,input$facility_site,input$facility_radius),{
+  req(input$facility_series%in%nearby()$id)
+  a<-series_catalog[match(input$facility_series,series_catalog$id),];d<-nearby();d<-d[d$id!=a$id,]
+  same<-d$pollutant==a$pollutant&d$unit==a$unit;own<-d$network==paste(facility(),'fenceline')
+  d<-d[order(!same,!own,d$km),];old<-isolate(input$facility_pair)
+  updateSelectizeInput(session,'facility_pair',choices=series_choices(d),selected=if(length(old)&&old%in%d$id)old else if(nrow(d))d$id[1] else character(),server=TRUE)
+ })
+ output$facility_pair_note<-renderUI({
+  req(input$facility_series%in%nearby()$id,input$facility_pair%in%nearby()$id)
+  a<-series_catalog[match(input$facility_series,series_catalog$id),];b<-series_catalog[match(input$facility_pair,series_catalog$id),]
+  different<-a$pollutant!=b$pollutant||a$unit!=b$unit
+  tagList(if(different)div(class='notice',strong('Different pollutants or units. '),'You can compare their timing, but their numerical levels are not directly comparable. The comparison uses separate scales and does not subtract one from the other. A shared pattern does not prove a common source.'),
+   p(paste('The second record covers',b$first,'to',paste0(b$last,'.'),'These dates may contain gaps. The comparison will show how many readings match your selected dates.')))
+ })
  selected<-reactive({req(input$facility_series%in%nearby()$id,length(input$facility_context_dates)==2);d<-get_series(input$facility_series);d[d$date>=as.character(input$facility_context_dates[1])&d$date<=as.character(input$facility_context_dates[2]),]})
  output$facility_context_map<-renderLeaflet({d<-nearby();d<-d[!duplicated(paste(d$network,d$station)),];f<-facility_registry
   leaflet()|>addTiles()|>addProviderTiles('Esri.WorldImagery',group='Satellite basemap')|>addProviderTiles('OpenStreetMap',group='Street basemap')|>addLayersControl(baseGroups=c('Street basemap','Satellite basemap'),options=layersControlOptions(collapsed=TRUE))|>setView(f$lon[f$facility==facility()],f$lat[f$facility==facility()],zoom=12)|>addCircleMarkers(lng=d$lon,lat=d$lat,layerId=unname(d$id),radius=7,color='#087f78',fillOpacity=.8,weight=2,label=paste(d$network,d$station),popup=paste(d$network,d$station,'— select a pollutant in the adjacent control'))|>addCircleMarkers(lng=f$lon,lat=f$lat,radius=12,color='#782c28',weight=3,fillOpacity=.3,label=paste(f$facility,'facility reference point'))})
@@ -40,7 +58,14 @@ register_facility_context<-function(input,output,session){
  output$facility_nearby_table<-renderTable(nearby()[c('network','station','pollutant','unit','km','first','last')],digits=2)
  observeEvent(input$facility_latest,{req(input$facility_series);d<-get_series(input$facility_series);x<-d$date[is.finite(d$value)];if(length(x)){last<-as.Date(max(x));updateDateRangeInput(session,'facility_context_dates',start=last-6,end=last)}})
  observeEvent(input$facility_events,{req(input$facility_series%in%series_catalog$id);m<-series_catalog[match(input$facility_series,series_catalog$id),];if(identical(input$screen_network,m$network))updateSelectizeInput(session,'screen_id',selected=m$id) else {session$userData$screen_pending<-m$id;updateSelectInput(session,'screen_network',selected=m$network)};updateDateRangeInput(session,'screen_dates',start=input$facility_context_dates[1],end=input$facility_context_dates[2]);updateSelectInput(session,'wind_station',selected='auto');updateSelectInput(session,'event_view',selected='screen');updateTabsetPanel(session,'view',selected='Events')})
- observeEvent(input$facility_compare,{req(input$facility_series%in%series_catalog$id);a<-series_catalog[match(input$facility_series,series_catalog$id),];d<-nearby();d<-d[d$id!=a$id&d$pollutant==a$pollutant&d$unit==a$unit,];own<-paste(facility(),'fenceline');d<-d[order(d$network!=own,d$km),];set_comparison_site(input,session,'a',a$id);if(nrow(d))set_comparison_site(input,session,'b',d$id[1]);updateDateRangeInput(session,'cmp_dates',start=input$facility_context_dates[1],end=input$facility_context_dates[2]);updateRadioButtons(session,'compare_view',selected='sites');updateTabsetPanel(session,'view',selected='Compare')})
+ observeEvent(input$facility_compare,{
+  req(input$facility_series%in%nearby()$id)
+  if(!length(input$facility_pair)||!input$facility_pair%in%nearby()$id||identical(input$facility_series,input$facility_pair)){
+   showNotification('Choose a second measurement in Compare with before opening the comparison.',type='message');return()
+  }
+  set_comparison_site(input,session,'a',input$facility_series);set_comparison_site(input,session,'b',input$facility_pair)
+  updateDateRangeInput(session,'cmp_dates',start=input$facility_context_dates[1],end=input$facility_context_dates[2]);updateRadioButtons(session,'compare_view',selected='sites');updateTabsetPanel(session,'view',selected='Compare')
+ })
  output$facility_echo_link<-renderUI({id<-facility_registry$registry_id[facility_registry$facility==facility()];r<-echo_records[[facility()]];tagList(p(strong(r$Permits[[1]]$FacilityName),br(),r$Permits[[1]]$FacilityStreet),source_link(paste0('https://echo.epa.gov/detailed-facility-report?fid=',id),paste('Open current EPA ECHO report · registry',id)))})
  output$facility_compliance<-renderTable(echo_summaries(echo_records[[facility()]]))
  output$facility_action_window<-renderText({p<-echo_records[[facility()]]$FormalActions$ProgramDates;if(!length(p))p<-echo_records[[facility()]]$EnforcementComplianceSummaries$ProgramDates;paste('Formal-action reporting window(s):',paste(vapply(p,function(x)paste(x$Program,scalar_text(if(is.null(x$StartDate))x$StartDate5Yr else x$StartDate),'to',scalar_text(x$EndDate)),character(1)),collapse='; '))})

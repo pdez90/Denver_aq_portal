@@ -13,6 +13,7 @@ health_reference_for<-function(d,id='auto'){
  list(threshold=h$screen_value,id=h$id,note=paste(h$agency,h$duration,'reference:',h$value,h$unit,'.',h$note),url=h$source_url)
 }
 health_ui<-card(h3('Health references: compare like exposure periods'),
+ p('Choose a pollutant to see published reference levels from different agencies. Read the exposure period and purpose alongside each value: a one-hour reference answers a different question from a long-term reference. Use Open high-reading screens below to explore whether compatible measurements cross a reference.'),
  p('A reference crossing calls for closer evaluation; it does not predict an individual health effect or establish a violation. Values below a reference do not establish zero risk. Noncancer RELs and RfCs do not quantify cancer risk or mixture effects.'),
  fluidRow(column(5,selectInput('health_pollutant','Pollutant',sort(unique(health_references$pollutant)),'Hydrogen sulfide')),column(7,checkboxGroupInput('health_agencies','Sources',unique(health_references$agency),selected=unique(health_references$agency),inline=TRUE))),
  uiOutput('health_table'),
