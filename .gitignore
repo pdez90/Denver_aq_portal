@@ -12,3 +12,9 @@ pipeline/portal/
 pipeline/.venv/
 *.log
 .DS_Store
+
+pipeline/raw
+
+pipeline/cdphe_raw/
+
+pipeline/fenceline_raw/

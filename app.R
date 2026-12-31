@@ -9,6 +9,8 @@ benz <- read_data("benzene")
 stack <- read_data("stack")
 tags_df <- read_data("tags")
 src <- read_data("sources")
+exceptional_events <- read_data("exceptional_events")
+download_tables<-tools::file_path_sans_ext(list.files("data",pattern="\\.csv$"))
 net <- list(h2s=read_data("h2s"),pm=read_data("pm"))
 sites <- names(net$h2s)[-1]
 bad <- subset(school,status!="usable")
@@ -16,6 +18,13 @@ stopifnot(nrow(school)>0, all(is.na(bad$AQI)), !anyDuplicated(county$date),
           nrow(stack)==744,all(sapply(net,nrow)==2159),nrow(benz)>0)
 metric <- function(n,txt) div(class="metric",strong(n),span(txt))
 card <- function(...) div(class="cardbox",...)
+source("R/cdphe.R", local=TRUE)
+ccnd_stations <- read_data("ccnd_stations")
+source("R/correlation.R",local=TRUE)
+source("R/fenceline.R",local=TRUE)
+source("R/master.R",local=TRUE)
+source("R/unusual.R",local=TRUE)
+source("R/models.R",local=TRUE)
 ui <- fluidPage(
  title = "Denver Air Quality Observatory | Priyanka",
  tags$head(tags$style(HTML("
@@ -27,7 +36,8 @@ ui <- fluidPage(
  .cardbox h3{margin-top:0}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
  .metric strong{display:block;color:#086c61;font-size:32px}.metric span{font-size:14px}
  a{color:#00675e}.nav-tabs>li.active>a{font-weight:bold;color:#103c46}
- .table{font-size:14px} .table th{white-space:nowrap}.btn{border-radius:7px}
+ .table{font-size:14px} .table th{white-space:nowrap}.btn{border-radius:7px;white-space:normal;max-width:100%}
+ .linked-view{display:grid;grid-template-columns:42% 58%}.linked-view>div{width:100%;float:none}@media(max-width:650px){.linked-view{grid-template-columns:100%}}
  .notice{padding:12px 16px;background:#fff0d5;border-left:4px solid #ba6c22}
  "))),
  div(class="hero",div(class="labeltop","DENVER AIR QUALITY OBSERVATORY  /  RESEARCH PROTOTYPE"),h1("Air quality across Denver"),
@@ -35,6 +45,7 @@ ui <- fluidPage(
  "Historical snapshots from Denver and nearby Commerce City. Each view covers a different period. For current conditions, see ",
  tags$a(href="https://www.airnow.gov/",style="color:#a2e4cc", "AirNow"),"."),
  tabsetPanel(id="view",
+ master_ui, unusual_ui,
  tabPanel("Monitor map",
  div(class="metrics",metric(nrow(school),"Love My Air PM₂.₅ sites"),metric(nrow(bad),"Flagged at capture"),
  metric(length(sites),"CCND stations"),metric(sum(!is.na(stack$SO2_lb)),"H-25 hours with data")),
@@ -46,32 +57,54 @@ ui <- fluidPage(
  p("Love My Air • ",substr(src$retrieved_utc[1],1,16)," UTC • Denver partner feed"),
  div(class="notice","Network staff should confirm current status, then check power, telemetry and planned maintenance. Flagged AQI values are hidden. A data gap tells us nothing about air quality."),
  checkboxInput("all","Include records that passed screening",FALSE),tableOutput("issues")),
- card(h3("Where should analysts look next?"),p("Use Neighborhoods to identify large site differences. Check instrument logs, nearby monitors and wind before requesting a field visit. Compare the timing with facility records only after confirming both clocks and averaging windows."))),
- tabPanel("Neighborhoods",card(h3("Commerce City and North Denver • January–March 2026"),
+ card(h3("Where should analysts look next?"),p("Use CCND near Suncor to examine differences within this small local network. Check instrument logs, nearby monitors and wind before requesting a field visit. Compare the timing with facility records only after confirming both clocks and averaging windows."))),
+ tabPanel("CCND near Suncor",card(h3("CCND network near Suncor • January–March 2026"),
+ p("Six stations in the Commerce City–North Denver network around Suncor. This is not citywide neighborhood coverage. Click a station on the map to update its time series. Coordinates use the current provider roster; historical relocations are not verified."),
  fluidRow(column(4,selectInput("gas","Measure",c("Hydrogen sulfide (ppb)"="h2s","PM₂.₅ (µg/m³)"="pm"))),
  column(4,selectInput("site","Station",sites,"CM2")),column(4,selectInput("month","Month",c(January="01",February="02",March="03")))),
  p("Teal shows the selected station. Gray shows the median of at least three other stations at the same timestamp."),
- plotOutput("trend",height="290px"),textOutput("coverage"),
+ fluidRow(class="linked-view",column(5,leafletOutput("ccnd_map",height="320px")),column(7,plotOutput("trend",height="320px"))),textOutput("coverage"),
  h3("Largest positive differences to review"),tableOutput("events"),downloadButton("comparison_export", "Download station comparison"),
  p("H₂S uses one rolling one-hour reading on the hour. PM₂.₅ uses hourly blocks. Differences are screening signals. Station siting and instrument response can affect them. Times follow local MST/MDT."))),
  tabPanel("Facility",card(h3("Suncor • January 2026"),p("H-25 stack SO₂ mass in pounds per hour-long interval, as recorded. The source time zone and interval convention are unverified; this view preserves the source clock labels. These values cannot establish neighborhood concentrations or permit violations."),
  plotOutput("facility",height="265px"),h3("Largest hourly masses"),tableOutput("peaks"),
  h3("CEMS inventory across both exports"),p("The file names reflect February delivery of January data. Only H-25 hourly SO₂ is plotted."),tableOutput("inventory"))),
- tabPanel("Air toxics",card(h3("CDPHE • Commerce City • 2025"),p("Benzene samples from the Adams County station. Check the source qualifiers and detection limits before interpreting values. Blanks remain missing."),tableOutput("voc"))),
- tabPanel("Smoke and AQI",card(h3("Did overhead smoke coincide with PM₂.₅ driving the AQI?"),
+ correlation_ui, fence_ui, mobile_ui, stationary_ui, catalog_ui, models_ui,
+ tabPanel("Smoke & events",card(h3("Exceptional-event register"),
+ p("Selected Denver-area ozone events from the EPA letter dated July 11, 2018. Status is as of that letter, not a current exhaustive inventory. NREL received concurrence for September 2 and 4, 2017. Other listed monitor-days were not reviewed because they lacked regulatory significance at that time."),
+ tableOutput("exceptional_events"),tags$a(href=exceptional_events$source_url[1],"Read the EPA decision letter"),
+ p("Overhead smoke, a statistical anomaly and an EPA-concurred exceptional event are different concepts. The portal does not remove observations based on this register.")),card(h3("Did overhead smoke coincide with PM₂.₅ driving the AQI?"),
  p("NOAA HMS smoke polygons at Denver CAMP, August 4–10, 2025. EPA reports the pollutant defining the Denver County daily AQI. These dates are matched by calendar label only."),
  tableOutput("hms"),p("Smoke aloft may never reach the ground. Review surface PM₂.₅ and weather before attributing an episode to smoke."),
  h3("Denver County daily AQI"),selectInput("yr","Year",2025:2023),plotOutput("annual",height="250px"),tableOutput("drivers"))),
  tabPanel("Data and methods",card(h3("Download the evidence"),
  p("Sole contributor: Priyanka. This is an independent research prototype, not an official City of Denver service. No live feed or automated refresh is enabled."),
  tags$a(href="https://github.com/pdez90/Denver_aq_portal", "Source code and reproducible pipeline"),
- selectInput("dataset","Table",c("schools","county","smoke","benzene","h2s","pm","stack","tags","sources")),
+ selectInput("dataset","Table",download_tables),
  downloadButton("export","Download CSV"),h3("Source records"),
- p("The sources table contains retrieval times, original URLs and SHA-256 checksums. Historical exports may be revised."),
+ p("The sources, cdphe_sources and fenceline_sources tables contain original URLs and SHA-256 checksums. CDPHE mobile, stationary, fenceline, master-map and analytical views have their own filtered CSV downloads. Historical exports may be revised."),
  tags$ul(lapply(seq_len(nrow(src)),function(i) tags$li(tags$a(href=src$url[i],src$file[i])))),
  p("Love My Air screening excludes offline, maintenance, stale, faulted, negative or missing AQI and updates outside the preceding three hours at capture. The three-hour window is a prototype choice. CCND missing or nonnumeric readings are omitted. H-25 retains Good records without substitution. The dashboard issues no health alerts.")))
  ))
 server <- function(input,output,session){
+ register_cdphe(input,output,session)
+ register_correlation(input,output,session)
+ register_fenceline(input,output,session)
+ register_master(input,output,session)
+ register_unusual(input,output,session)
+ observeEvent(input$ccnd_map_marker_click, {
+  selected <- input$ccnd_map_marker_click$id
+  if(selected %in% sites) updateSelectInput(session,"site",selected=selected)
+ })
+ output$ccnd_map <- renderLeaflet({
+  req(input$site)
+  d<-ccnd_stations
+  leaflet(d) |> addTiles(urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png",attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors') |>
+   fitBounds(min(d$longitude)-0.005,min(d$latitude)-0.005,max(d$longitude)+0.005,max(d$latitude)+0.005) |>
+   addCircleMarkers(lng=~longitude,lat=~latitude,layerId=~station,
+    radius=ifelse(d$station==input$site,11,7),color=ifelse(d$station==input$site,"#ba6c22","#087f78"),
+    fillOpacity=0.9,label=~station,labelOptions=labelOptions(noHide=TRUE,direction="top"))
+ })
  output$monitor_map <- renderLeaflet({
   d <- school[is.finite(school$lat) & is.finite(school$lon), ]
   popup <- paste0("<strong>", htmltools::htmlEscape(d$site), "</strong><br>",
@@ -79,7 +112,7 @@ server <- function(input,output,session){
     "Screening: ", htmltools::htmlEscape(d$status), "<br>",
     "Snapshot AQI: ", ifelse(is.na(d$AQI), "Withheld", d$AQI))
   leaflet(d) |>
-   addTiles(urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png") |>
+   addTiles(urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png",attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors') |>
    setView(lng=-104.98, lat=39.75, zoom=11) |>
    addCircleMarkers(lng=~lon, lat=~lat, radius=7, stroke=TRUE, weight=1,
      color="#ffffff", fillColor=ifelse(d$status=="usable", "#087f78", "#b56828"),
@@ -110,6 +143,7 @@ server <- function(input,output,session){
  output$inventory<-renderTable(tags_df)
  output$voc<-renderTable(benz,digits=4)
  output$hms<-renderTable(smoke,digits=0)
+ output$exceptional_events<-renderTable(exceptional_events[setdiff(names(exceptional_events),"source_url")])
  year_data<-reactive(county[substr(county$date,1,4)==input$yr,])
  output$annual<-renderPlot({d<-year_data();chart(d$date,d$AQI,"Daily AQI")})
  output$drivers<-renderTable({d<-year_data();as.data.frame(table(Pollutant=d$driver),responseName="Days")})
@@ -117,7 +151,7 @@ server <- function(input,output,session){
   function() paste0("CCND_", input$gas, "_", input$site, "_2026-", input$month, ".csv"),
   function(file) write.csv(series(), file, row.names=FALSE, na=""))
  output$export<-downloadHandler(function()paste0(input$dataset,".csv"),function(file){
-  stopifnot(input$dataset %in% c("schools","county","smoke","benzene","h2s","pm","stack","tags","sources"))
+  stopifnot(input$dataset %in% download_tables)
   file.copy(file.path("data",paste0(input$dataset,".csv")),file)
  })
 }

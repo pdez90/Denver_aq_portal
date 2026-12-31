@@ -1881,16 +1881,55 @@
   },
   "files": {
     "app.R": {
-      "checksum": "ac268a908ee231806b597313184968ca"
+      "checksum": "a13a253043b02e1d2edf846484162f8b"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
     },
+    "data/ccnd_stations.csv": {
+      "checksum": "b87670c77df60afb61b868e227991483"
+    },
+    "data/cdphe_catalog.csv": {
+      "checksum": "dddce367d6fac6f825acde7e63a8062c"
+    },
+    "data/cdphe_flags.csv": {
+      "checksum": "100d52f4a461355f2ee91e9d98bb0dd2"
+    },
+    "data/cdphe_mobile_mdl.csv": {
+      "checksum": "b56fceb8ad378ad4fe18a795646c1825"
+    },
+    "data/cdphe_mobile.rds": {
+      "checksum": "b8fdfe97f83f4ae8754130d03efc793f"
+    },
+    "data/cdphe_sources.csv": {
+      "checksum": "6406253817e78aad7e92213d190f7645"
+    },
+    "data/cdphe_stationary.rds": {
+      "checksum": "f40f12fe026888159f26a8d2fa0578c9"
+    },
     "data/county.csv": {
       "checksum": "bba5edf1059f28abc4b04f4df679964d"
     },
+    "data/exceptional_events.csv": {
+      "checksum": "70ee8a8e2290358e762b1e80871b922a"
+    },
+    "data/fenceline_daily.rds": {
+      "checksum": "611e5bca9f99736c7be8424613c929b6"
+    },
+    "data/fenceline_locations.csv": {
+      "checksum": "bac5f6fa0c6e05faa5b7b571340bd33f"
+    },
+    "data/fenceline_monthly_limits.csv": {
+      "checksum": "bf9c212d5d466e0daf67f942db1f5c7b"
+    },
+    "data/fenceline_sources.csv": {
+      "checksum": "aae32e02d623756c62b98ab39417e9c6"
+    },
     "data/h2s.csv": {
       "checksum": "e458ca3462f810e791efb1b43b091c92"
+    },
+    "data/master_daily.rds": {
+      "checksum": "aab2224b625729a32920a0615843623e"
     },
     "data/pm.csv": {
       "checksum": "dff7df1c1251fa8a7431af97ef79c697"
@@ -1910,8 +1949,29 @@
     "data/tags.csv": {
       "checksum": "e858441be173f6970104d5a28268a91c"
     },
+    "R/_disable_autoload.R": {
+      "checksum": "26736e4c77211d1ad334ec111378f61c"
+    },
     "R/analysis.R": {
-      "checksum": "e2f08532f437667d10e20e95387fa7b5"
+      "checksum": "1f29bc4aa1fc6738fbbe6ec12cff0186"
+    },
+    "R/cdphe.R": {
+      "checksum": "321c0bded0c76343b562bf79ce13156e"
+    },
+    "R/correlation.R": {
+      "checksum": "6b6fb094ea6f499c7f6a8c7aedc456b2"
+    },
+    "R/fenceline.R": {
+      "checksum": "2b2c96e361e2647d5134664c6fb576db"
+    },
+    "R/master.R": {
+      "checksum": "50e152d0ffc08c5a74c9bdb896c6450b"
+    },
+    "R/models.R": {
+      "checksum": "7f80037b759129afad2a058293965041"
+    },
+    "R/unusual.R": {
+      "checksum": "0020c41f9b4ad397bb630cf1441979c8"
     }
   },
   "users": null
