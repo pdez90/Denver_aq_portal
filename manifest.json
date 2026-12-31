@@ -1881,7 +1881,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "871d1bb9eda07f30a27c2b4dd9bc9c6c"
+      "checksum": "0d59535d876bc7d8eafd98f886ed2380"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
@@ -2076,7 +2076,7 @@
       "checksum": "f09e28e747bc58a0815d6fae3394f597"
     },
     "R/portal.R": {
-      "checksum": "7e38383c5d531c17ee25d87925969bc2"
+      "checksum": "7277c9edf41857cbb42403845d5c983a"
     },
     "R/regulations.R": {
       "checksum": "44b49dd136891e7a202c164bdd268fb8"

@@ -51,6 +51,7 @@ ui <- fluidPage(
  .table{font-size:14px} .table th{white-space:nowrap}.btn{border-radius:7px;white-space:normal;max-width:100%}
  .linked-view{display:grid;grid-template-columns:42% 58%}.linked-view::before,.linked-view::after{display:none}.linked-view>div{width:100%;float:none}@media(max-width:650px){.linked-view{grid-template-columns:100%}}
  .cluster-count{background:#edf3f5;border:2px solid #526b77;color:#153846;border-radius:10px;text-align:center;font:12px/17px system-ui;padding:3px;box-shadow:0 1px 4px #8899a0}.cluster-count strong{font-size:16px}.neutral-cluster{background:transparent}
+ details>summary{cursor:pointer;color:#00675e;font-weight:600;margin:4px 0}details>summary::before{content:'+ ';display:inline-block;width:1em}details[open]>summary::before{content:'− '}details>summary:focus-visible{outline:2px solid #087f78;outline-offset:3px}
  .facility-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.section-intro{margin:18px 0 14px}
  .notice{padding:12px 16px;background:#fff0d5;border-left:4px solid #ba6c22}
  "))),
