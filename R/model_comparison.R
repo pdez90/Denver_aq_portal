@@ -11,6 +11,7 @@ model_ui<-tabPanel("Ground vs model",card(
  column(5,dateRangeInput("model_dates","Local dates",start=max(ncar_start,ncar_end-6),end=ncar_end,min=ncar_start,max=ncar_end)),
  column(4,selectInput("model_average","Comparison",c("Hourly clock-label match"="hourly","Daily means: at least 18 paired hours"="daily")))),
  p("Ground hourly blocks are matched to model valid-time labels after converting local MST/MDT to UTC. Model output is a surface diagnostic at the valid time; identical averaging intervals are not verified. Dry modeled aerosol may differ from the ground instrument's response. Daily means use only hours available in BOTH series."),
+ h3("All six stations and the NCAR cell"),plotOutput("model_all_series",height="350px"),downloadButton("model_all_export","Download all six matched station series"),
  h3("Station and model-cell coverage"),leafletOutput("model_map",height="300px"),textOutput("model_location"),
  h3("Measured and modeled concentrations"),plotOutput("model_series",height="280px"),textOutput("model_coverage"),
  p("Teal: ground measurement. Orange: NCAR modeled surface dry PM₂.₅. Units: µg/m³. Lines connect available paired observations; a gap is not a zero."),
@@ -27,6 +28,15 @@ register_model_comparison<-function(input,output,session){
  daily<-reactive(identical(input$model_average,"daily"))
  paired<-function(station){req(station %in% sites,length(input$model_dates)==2,input$model_average);pair_ground_model(net$pm,ncar_pm,ncar_cells,station,input$model_dates[1],input$model_dates[2],daily())}
  pair<-reactive(paired(input$model_site))
+ all_pairs<-reactive(do.call(rbind,lapply(sites,function(s){d<-paired(s);d$station<-rep(s,nrow(d));d})))
+ output$model_all_series<-renderPlot({
+  d<-all_pairs();validate(need(nrow(d)>0,"No overlapping model and ground data."));t<-if(daily())as.Date(d$date) else as.POSIXct(d$valid_utc,tz="UTC");cols<-setNames(c("#005A70","#00724B","#523A8A","#A1265C","#4F5B00","#153F9C"),sites)
+  par(mar=c(4,4.7,2,1));plot(range(t),range(c(d$observed,d$model_pm25)),type="n",xlab=if(daily())"Local date" else "UTC",ylab="PM2.5 (ug/m3)")
+  for(s in sites){z<-d[d$station==s,];tt<-if(daily())as.Date(z$date) else as.POSIXct(z$valid_utc,tz="UTC");points(tt,z$observed,pch=16,col=cols[s],cex=.85)}
+  if(!daily()){model<-unique(d[c("valid_utc","model_pm25")]);model<-model[order(model$valid_utc),];lines(as.POSIXct(model$valid_utc,tz="UTC"),model$model_pm25,col="#A33D00",lwd=2.5)}else{for(s in sites){z<-d[d$station==s,];points(as.Date(z$date),z$model_pm25,col="#A33D00",pch=4,cex=1)}}
+  legend("topright",c(sites,if(daily())"NCAR matched-hour daily means" else "NCAR cell"),col=c(cols,"#A33D00"),pch=c(rep(16,6),if(daily())4 else NA),lty=c(rep(NA,6),if(daily())NA else 1),bty="n",ncol=3,cex=.85)
+ })
+ output$model_all_export<-downloadHandler(function()"all_CCND_vs_NCAR.csv",function(file)write.csv(all_pairs(),file,row.names=FALSE,na=""))
  output$model_map<-renderLeaflet({
   req(input$model_site);d<-ncar_cells;outline<-ncar_outline
   m<-leaflet()|>addTiles(urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png",attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors')|>
@@ -51,8 +61,8 @@ register_model_comparison<-function(input,output,session){
  output$model_series<-renderPlot({
   d<-pair();validate(need(nrow(d)>0,"No matched observations for this selection."))
   t<-if(daily())as.Date(d$date) else as.POSIXct(d$valid_utc,tz="UTC")
-  par(mar=c(4,4.7,1,1));plot(t,d$observed,type="o",pch=16,cex=.35,col="#087f78",ylim=range(c(d$observed,d$model_pm25)),xlab=if(daily())"Local date" else "Valid time (UTC)",ylab="PM2.5 (ug/m3)",bty="l")
-  lines(t,d$model_pm25,type="o",pch=16,cex=.35,col="#ba6c22")
+  par(mar=c(4,4.7,1,1));plot(t,d$observed,type="o",pch=16,cex=.85,lwd=1.6,col="#087f78",ylim=range(c(d$observed,d$model_pm25)),xlab=if(daily())"Local date" else "Valid time (UTC)",ylab="PM2.5 (ug/m3)",bty="l")
+  lines(t,d$model_pm25,type="o",pch=16,cex=.85,lwd=1.6,col="#ba6c22")
   legend("topright",legend=c("Ground","NCAR"),col=c("#087f78","#ba6c22"),lty=1,bty="n")
  })
  output$model_scatter<-renderPlot({
@@ -61,7 +71,7 @@ register_model_comparison<-function(input,output,session){
  })
  output$model_residual<-renderPlot({
   d<-pair();validate(need(nrow(d)>0,"No matched observations."));t<-if(daily())as.Date(d$date) else as.POSIXct(d$valid_utc,tz="UTC")
-  par(mar=c(4.7,4.7,1,1));plot(t,d$residual,type="o",pch=16,cex=.35,col="#087f78",xlab=if(daily())"Local date" else "Valid time (UTC)",ylab="Observed - model (ug/m3)",bty="l");abline(h=0,lty=2,col="#777777")
+  par(mar=c(4.7,4.7,1,1));plot(t,d$residual,type="o",pch=16,cex=.85,lwd=1.6,col="#087f78",xlab=if(daily())"Local date" else "Valid time (UTC)",ylab="Observed - model (ug/m3)",bty="l");abline(h=0,lty=2,col="#777777")
  })
  output$model_export<-downloadHandler(function()"ground_vs_NCAR_PM25.csv",function(file){d<-pair();d$station<-rep(input$model_site,nrow(d));d$comparison<-rep(input$model_average,nrow(d));d$unit<-rep("ug/m3",nrow(d));d$pollutant<-rep("PM2.5",nrow(d));d$model_variable<-rep("PM2_5_DRY_SFC",nrow(d));write.csv(d,file,row.names=FALSE,na="")})
  output$model_raw_export<-downloadHandler(function()"NCAR_PM25_archived_cell.csv",function(file)file.copy("data/ncar_pm25.csv",file))

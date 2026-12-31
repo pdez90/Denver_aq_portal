@@ -1,0 +1,2 @@
+"file","url","sha256","retrieved_utc"
+"asos_2026.csv","https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=DEN&station=BJC&station=APA&data=drct&data=sknt&year1=2026&month1=1&day1=1&year2=2026&month2=12&day2=31&tz=Etc%2FUTC&format=onlycomma&latlon=yes&elev=no&missing=M&trace=T&direct=no&report_type=3","99932c31cdb3896ad21fcb6fd8240237dc68095a568d97f87038638872ea42e1","2026-12-31 04:05:59"

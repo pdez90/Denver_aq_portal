@@ -12,7 +12,9 @@ fence_ui <- tabPanel("Fenceline comparison",card(
  fluidRow(column(4,selectInput("fence_pollutant","Pollutant",c("Benzene","Hydrogen cyanide","Hydrogen sulfide"))),
  column(4,dateRangeInput("fence_dates","Source reporting dates",start="2026-07-01",end="2026-09-30",min="2026-01-01",max="2026-09-30")),
  column(4,selectInput("fence_metric","Plot",c("Detected-value daily median (ppb)"="median_detected_ppb","Above-detection fraction (%)"="detection_percent","Detected-value daily maximum (ppb)"="maximum_ppb")))),
- plotOutput("fence_plot",height="590px"),
+ selectInput("fence_path","Monitoring path",c("All paths"="all")),
+ p("Large symbols identify paths; missing and below-detection days remain gaps. Select one path to inspect overlapping points."),
+ plotOutput("fence_plot",height="480px"),
  h3("Coverage and detection by path"),tableOutput("fence_summary"),
  h3("Detection limits from source packets"),tableOutput("fence_mdl"),
  downloadButton("fence_export","Download daily path summaries"),
@@ -22,8 +24,9 @@ fence_ui <- tabPanel("Fenceline comparison",card(
  p("Dates preserve provider clock labels. Time zones and precise rolling-window alignment have not been harmonized, so these packets are not included in hourly cross-facility correlation. Coordinates represent instrument locations, not complete optical beam paths. Phillips 66 provides only valid one-hour records in the selected sheet; absent records are not assumed to be valid or non-detects."))))
 register_fenceline <- function(input,output,session) {
  selected<-reactive({req(input$fence_pollutant,length(input$fence_dates)==2);d<-fence_daily;if(!is.null(input$facility_site)&&input$facility_site %in% d$facility)d<-d[d$facility==input$facility_site,];d[d$pollutant==input$fence_pollutant & d$date>=as.character(input$fence_dates[1])&d$date<=as.character(input$fence_dates[2]),]})
+ observeEvent(input$facility_site,{d<-fence_locations;if(!is.null(input$facility_site))d<-d[d$facility==input$facility_site,];updateSelectInput(session,"fence_path",choices=c("All paths"="all",sort(unique(d$path))),selected="all")})
  output$fence_plot<-renderPlot({
-  d<-selected();req(input$fence_metric);validate(need(nrow(d)>0,"No records for this selection."))
+  d<-selected();if(!is.null(input$fence_path)&&input$fence_path!="all")d<-d[d$path==input$fence_path,];req(input$fence_metric);validate(need(nrow(d)>0,"No records for this selection."))
   d$detection_percent<-ifelse(d$detected_records+d$below_detection_records>0,100*d$detected_records/(d$detected_records+d$below_detection_records),NA_real_)
   y<-d[[input$fence_metric]]
   lim<-if(any(is.finite(y)))range(c(0,y),na.rm=TRUE) else c(0,1)
@@ -31,14 +34,14 @@ register_fenceline <- function(input,output,session) {
   facilities<-unique(d$facility)
   par(mfrow=c(length(facilities),1),mar=c(3,4.8,2.2,1),las=1)
   for(facility in facilities){
-   x<-d[d$facility==facility,];paths<-sort(unique(x$path));cols<-grDevices::hcl.colors(length(paths),"Dark 3")
+   x<-d[d$facility==facility,];paths<-sort(unique(x$path));cols<-rep(c("#005A70","#A33D00","#523A8A","#00724B","#A1265C","#4F5B00","#153F9C","#783800","#006B70","#6B3D60"),length.out=length(paths));shapes<-rep(c(16,17,15,18,8),length.out=length(paths))
    plot(as.Date(input$fence_dates),c(NA,NA),type="n",ylim=lim,xlab="",ylab=if(input$fence_metric=="detection_percent")"Detected (%)" else "ppb (detected only)",main=facility,bty="l")
    for(i in seq_along(paths)){
     z<-x[x$path==paths[i],];z<-z[order(z$date),]
-    lines(as.Date(z$date),z[[input$fence_metric]],col=cols[i],type="o",pch=16,cex=.3)
+    lines(as.Date(z$date),z[[input$fence_metric]],col=cols[i],type="o",pch=shapes[i],cex=1.2,lwd=1.6)
    }
    if(!any(is.finite(x[[input$fence_metric]])))text(mean(as.Date(input$fence_dates)),mean(lim),"No uncensored values to plot")
-   legend("topright",legend=paths,col=cols,lty=1,cex=.65,ncol=min(5,length(paths)),bty="n")
+   legend("topright",legend=paths,col=cols,pch=shapes,lty=1,lwd=1.6,pt.cex=1.2,cex=.9,ncol=min(5,length(paths)),bty="n")
   }
  })
  output$fence_summary<-renderTable({

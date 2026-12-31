@@ -23,3 +23,5 @@ pipeline/ncar_raw/
 
 pipeline/lma_raw/
 pipeline/cems_raw/
+
+pipeline/wind_raw/

@@ -1881,7 +1881,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "7246122e90ea46be1fd082e4c7ad41c2"
+      "checksum": "fd2400bb9f8ff5d1b830cb322f48d9d7"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
@@ -1991,6 +1991,12 @@
     "data/tags.csv": {
       "checksum": "e858441be173f6970104d5a28268a91c"
     },
+    "data/wind_sources.csv": {
+      "checksum": "1a73b2e5e2f1819f495ea9cd79fdf208"
+    },
+    "data/wind.rds": {
+      "checksum": "734c2fc32f80df2bac91b9d27ad2186f"
+    },
     "R/_disable_autoload.R": {
       "checksum": "26736e4c77211d1ad334ec111378f61c"
     },
@@ -2001,31 +2007,37 @@
       "checksum": "321c0bded0c76343b562bf79ce13156e"
     },
     "R/compare.R": {
-      "checksum": "c06c4cf5f061ad214f9b5d3b27f157ef"
+      "checksum": "60030d7571e5e7b10a330661c8cd788e"
     },
     "R/correlation.R": {
       "checksum": "6b6fb094ea6f499c7f6a8c7aedc456b2"
     },
+    "R/event_patterns.R": {
+      "checksum": "67c73665bbf5454807b5ace259c2ca57"
+    },
     "R/event_screen.R": {
-      "checksum": "1a28f7972dd7e3b9f8409c53dcc13518"
+      "checksum": "68b9cf52f3673e070a08b23c922fa8a7"
     },
     "R/facilities.R": {
       "checksum": "daa229cd135d2e4b14a6f2de1a0dccf3"
     },
     "R/fenceline.R": {
-      "checksum": "e8a356ed5f948634aef269b5af13905a"
+      "checksum": "410f6b98dbc826beee4ed581263b6c8f"
     },
     "R/master.R": {
-      "checksum": "25d558a3f2430d4d84a8cce0cca838d7"
+      "checksum": "73a472296d0a8c5b8c679a830adde42f"
     },
     "R/model_comparison.R": {
-      "checksum": "0b38b048f81f49ca9f69132ddd9f2e40"
+      "checksum": "5978d041ad8cc76e6f378993b0364ce4"
     },
     "R/models.R": {
       "checksum": "814d989b7f4a7e782fff9180c4164cf9"
     },
+    "R/network_compare.R": {
+      "checksum": "7b80054b09c9fb6263f0ed1d2ab12649"
+    },
     "R/portal.R": {
-      "checksum": "c8f321f2b1e4f452d82600aaa277febc"
+      "checksum": "10780a1bcdf5a639a9fd7597d01d5625"
     },
     "R/series.R": {
       "checksum": "bcccffa7333b332bdbafacf636e09796"
