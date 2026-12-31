@@ -1,0 +1,29 @@
+site,lat,lon,updated_utc,AQI,status,id
+Barnum Recreation Center & Park,39.72344,-105.02866,2026-12-10T09:32:40.62Z,,"offline, stale, invalid, check time",99a54ad8-dd57-49f1-a998-a886a20b4366
+Bruce Randolph M&H,39.77195,-104.950841,2026-12-30T17:25:40.153Z,9.0,usable,ec417fc4-11c5-4b8e-8530-7caa4c9fd88e
+CEC Early College,39.755676,-105.02146,2026-03-25T16:55:46.693Z,,"offline, maintenance, stale, invalid, check time",32d93e5b-e37a-4e2f-ab09-e7d362959e0c
+Denver Animal Shelter,39.7148323,-105.0028305,2026-12-30T17:59:56.743Z,,"offline, invalid",f745d504-5a74-4d88-9036-7561cc077f6c
+Denver Museum of Nature & Science,39.74750773,-104.94291995,2026-12-04T13:55:29.907Z,,"maintenance, stale, check time",45e44e2e-8c3d-4d38-826f-1fb8b34398c7
+Emily Griffith HS,39.745631,-104.9859367,2026-12-30T18:11:03.733Z,14.0,usable,888a58b4-6dbc-4acd-bbc9-e401aa0c5687
+Fort Collins High School,40.540754,-105.035266,2026-12-30T17:58:28.273Z,2.0,usable,5dbc7c6c-7fbd-467e-976e-c765cb0caa8c
+Garden Place Academy,39.7770898,-104.9869012,2026-12-22T18:10:34.43Z,,"maintenance, stale, check time",b719cb55-4dbd-44f1-ab20-b25c94b4668f
+Globeville-Argo Park Outdoor Pool,39.78255,-104.98154,2026-12-30T17:35:57.193Z,25.0,usable,a90b96c8-b52e-4139-8016-0e881fef28e7
+Hallett Academy,39.7595149,-104.9182016,2026-12-30T18:13:22.407Z,6.0,usable,9c7655ac-eb3b-4bf4-adc2-e0f62d8ab0af
+Inner City Health,39.768902,-104.95942,2026-12-22T21:59:56.743Z,,"offline, stale, invalid, check time",c6fdff36-f589-4d93-9f28-cbc58adb7624
+JFK High School,39.66181,-105.06915,2026-12-30T17:44:56.063Z,11.0,usable,9da4242d-21f6-4789-9f76-3da461391e03
+Joe Shoemaker,39.66,-104.87,2026-08-03T13:40:41.96Z,,"stale, check time",65d113ec-8c82-4de3-a9ab-c5cf02ccb216
+Johnson-Habitat Park,39.7050556,-104.9980196,2026-12-17T17:55:50.313Z,,"maintenance, stale, check time",062b1a4e-1e74-453c-9e21-ebb142d19e00
+Kaiser East Denver,39.7102,-104.86829,2026-12-22T21:59:56.743Z,,"offline, stale, invalid, check time",69224244-756e-42b8-ad73-2006cf606647
+Lorraine Granado Community Park,39.79024,-104.94929,2026-12-30T17:20:07.027Z,11.0,usable,53788f96-9acc-4bdf-8f45-3965319723e5
+Manual High,39.7556641,-104.9666401,2026-12-30T18:11:09.67Z,6.0,usable,f4d7f784-66d7-4a3d-a167-edc76063a74b
+Montebello High School,39.78662292,-104.82752202,2026-12-30T17:59:56.743Z,2.0,usable,2cd300bf-08e6-45f0-893d-0ada06ada38e
+Northeast Early,39.7760487,-104.8533121,2026-12-30T17:45:19.993Z,19.0,usable,0ea2ed65-1403-4329-a2cd-b1cdfd5e3dc0
+Northfield HS,39.7968107,-104.8840109,2026-12-17T18:10:35.08Z,,"maintenance, stale, check time",81a99c16-94b9-4eec-87ac-cddd5adfd43d
+Prep Academy,39.7565635,-104.9576901,2026-08-03T12:44:25.73Z,,"stale, check time",08074be6-1d84-4622-a82d-12cb572dcc7b
+Rachel B. Noel Campus,39.78834,-104.80018,2026-12-30T17:43:22.407Z,8.0,usable,718bc545-2fd9-4aae-bf5c-932884820439
+Rude Recreation Center,39.736054,-105.023611,2026-12-30T17:45:03.087Z,36.0,usable,dd9159ff-566e-4627-acdf-0a1f547106bf
+Sandra Todd-Williams Academy,39.78668,-104.7654,2026-12-30T17:55:25.553Z,5.0,usable,626effaf-d00b-4520-8f48-176c9f8c21cf
+South High,39.6921629,-104.9660181,2026-12-30T18:10:30.677Z,4.0,usable,a756cf2d-5c81-404e-a057-64a3538c8c9a
+Swansea Elementary,39.7809171,-104.9553654,2026-12-30T18:13:03.953Z,4.0,usable,118892cc-c98f-4da9-9e74-da143f707dfb
+Tepeyac Community Health Center,39.7837261,-104.9622331,2026-12-30T17:59:56.743Z,15.0,usable,42ca7470-749f-482a-bc51-2d946e30d356
+University Prep-Steele,39.7689119,-104.9492663,2026-08-03T13:25:47.593Z,,"stale, check time",0a1b7000-b927-4d51-8a8b-791ea386d336

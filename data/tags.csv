@@ -1,0 +1,69 @@
+file,tag,interval,unit,quality,records
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_COVDF,1 Hour Calc,ppmvd,Bad,4
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_COVDF,1 Hour Calc,ppmvd,Good,740
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_COVDF0,1 Hour Calc,ppm 0 O2,Bad,4
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_COVDF0,1 Hour Calc,ppm 0 O2,Good,740
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_COVDF0SD_365S,365 Day Stream Day Avg,ppm 0 O2,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_NOXVDF0_365RA,365 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_NOXVDF0_7DRA,7 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_SO2VDF0_365RA,365 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_CEMS_SO2VDF0_7DRA,7 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_COMS_OPVDF_3HRA,3 Hour Rolling Average,OP %,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,1FCC_COMS_OPVDF_6MA,"6 Minute Avg,24 Good",OP %,Good,7440
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B4_CEMS_NOX_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B4_NOXEFOD_30RA,30 Day Rolling Avg - EOI,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B6_COEFHR_24RA,24 Hr. Rolling Average,lb/MMBTU,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B6_COEFHR_365RA,365 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B6_CO_EFHR_7DRA,7 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B6_CO_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B6_NOX_EF_30DA,30 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B6_NOX_EF_365RA,365 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B6_NOX_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B8_COEFHR_24RA,24 Hr. Rolling Average,lb/MMBTU,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B8_COEFHR_365RA,365 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B8_CO_EFHR_7DRA,7 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B8_CO_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B8_NOXEFHR_365RA,365 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B8_NOX_EFHR_30DA,30 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,B8_NOX_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,F1_CEMS_H2SVDF_3HRA,3 Hour Rolling Average,ppmvd,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,F2_CEMS_H2SVDF_3HRA,3 Hour Rolling Average,ppmvd,Bad,3
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,F2_CEMS_H2SVDF_3HRA,3 Hour Rolling Average,ppmvd,Good,741
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,F2_SO2_E_12MRT,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H1716_CEMS_NOXVDF0_30DRA,30 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H1716_NOX_EF_3HRA,3 Hour Rolling Average,lb/MMBTU,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H2101_FD_CO_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H2101_FD_NOX_E_365T,365 Day Rolling Total,T,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H2101_NOX_EFHR_3HRA,3 Hour Rolling Average,lb/MMBTU,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H2410_CEMS_NOXVDF0_30DRA,30 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H25_CEMS_SO2VDF0_12RA,12 Hour Roll Avg - 1 Hr,ppm 0 O2,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H25_SO2_E,1 Hour Calc,lb,Good,744
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,H25_SO2_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,P1FG_CEMS_H2SVDF_365RA,365 Day Rolling Average,ppmvd,Good,31
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,P1_FG_CEMS_H2SVDF_3HRA,3 Hour Rolling Average,ppmvd,Good,744
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_CEMS_COVDF0,1 Hour Calc,ppm 0 O2,Good,744
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_CEMS_NOXVDF0_365RA,365 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_CEMS_NOXVDF0_7DRA,7 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_CEMS_SO2VDF0_365RA,365 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_CEMS_SO2VDF0_7DRA,7 Day Rolling Average,ppm 0 O2,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_COMS_OPVDF_3HRA,3 Hour Rolling Average,OP %,Good,744
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_COMS_OPVDF_6MA,"6 Minute Avg,24 Good",OP %,Good,7440
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_CO_E_YT,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_NOX_E_YT,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_SO2_COKEBURN_7DRA,7 Day Rolling Average,lb/ST,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_SO2_E_DA,Daily Average,lb / hr,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2FCC_SO2_E_YT,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant2_Monthly_2026_02_01_041813.csv,3SRU_CEMS_O2VDF_DA,Daily Average,%vol,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,3SRU_CEMS_SO2VDF0_12RT,12 Hour Roll Avg - 1 Hr,%vol dry,Good,744
+CSV_Plant2_Monthly_2026_02_01_041813.csv,3SRU_SO2_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant2_Monthly_2026_02_01_041813.csv,3SRU_TGI_TEMP_V_DAO,Daily Average Operating,Deg F,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,B504_NOXEFOD_30RAE,30 Day Rolling Avg - EOI,lb/MMBTU,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,B504_NOXEFOD_365R,365 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,B505_NOXEFOD_30RAE,30 Day Rolling Avg - EOI,lb/MMBTU,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,B505_NOXEFOD_365R,365 Day Rolling Average,lb/MMBTU,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,B50X_CO_E_12EI,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant2_Monthly_2026_02_01_041813.csv,B50X_NOX_E_12RTE,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant2_Monthly_2026_02_01_041813.csv,C005_CEMS_H2SVDF_3HRA,3 Hour Rolling Average,ppmvd,Good,744
+CSV_Plant2_Monthly_2026_02_01_041813.csv,C005_SO2_E_YT,12 Month Roll Total-EOI,T,Good,1
+CSV_Plant2_Monthly_2026_02_01_041813.csv,P2FG_CEMS_H2SVDF_365RA,365 Day Rolling Average,ppmvd,Good,31
+CSV_Plant2_Monthly_2026_02_01_041813.csv,P2_FG_CEMS_H2SVDF_3HRA,3 Hour Rolling Average,ppmvd,Good,744

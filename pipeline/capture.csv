@@ -1,0 +1,16 @@
+file,retrieved_utc,sha256,url
+love.json,2026-12-30T18:22:11.020098+00:00,defa78efee540f9d1d0de4df0bbdf0dc6ff5b5f8f93d8097f06f924c660e791d,"https://denver.lovemyair.com/Data/GetSiteList?selectedPartners=bdd2be0c-a32d-49bd-b33d-40d7309e3886&selectedIT=2,3,1&projectId=58fa4f58-c406-4e85-8120-a9c28b6c4867"
+ccnd.xlsx,2026-12-30T18:22:11.250648+00:00,7e66d41cda9f0b95568fa6c832c23a34b9c5df232e5373d9a9f0b762f5329747,https://www.ccnd-air.com/lib/files/CCND%20Q1%202026%20Data.xlsx
+cdphe.xlsx,2026-12-30T18:22:11.015696+00:00,663362eb19e23517a184c4b2f58e8c88c08f82b02b61e711816f61258f1f6a63,https://www.colorado.gov/airquality/air_toxics_repo.aspx?action=open&file=ADCO_AQDxLite_annualfile_2025_v3.xlsx
+20250804.kml,2026-12-30T18:22:14.766761+00:00,6895cf3a369596062f12c1c9431db8fde85afb339b58fbf1319866c8e8957e51,https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/KML/2025/08/hms_smoke20250804.kml
+20250805.kml,2026-12-30T18:22:14.942767+00:00,593594904dd17d4a0701f5de2303f7bc2c36a59cf314b482586e6c1203016ebc,https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/KML/2025/08/hms_smoke20250805.kml
+20250806.kml,2026-12-30T18:22:15.234776+00:00,ec3b4dc7f865de1075b3fff650d07f7ea28fb7a95ea561cf6a8e9bf6779abf9b,https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/KML/2025/08/hms_smoke20250806.kml
+20250807.kml,2026-12-30T18:22:11.022943+00:00,5c928122fd02608af9b4c74c3e43b44128e275e0cf7903a7f304d0e6549e4896,https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/KML/2025/08/hms_smoke20250807.kml
+20250808.kml,2026-12-30T18:22:14.856660+00:00,68d216194d5bae248e12f2c15e188c353ad107e7de5644f89409b6bdb082a4d0,https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/KML/2025/08/hms_smoke20250808.kml
+20250809.kml,2026-12-30T18:22:15.082771+00:00,bdd813af62431ecd512fc2a1956c751a60368f4f15afdfc34b7540581acf9f94,https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/KML/2025/08/hms_smoke20250809.kml
+20250810.kml,2026-12-30T18:22:15.074771+00:00,62146a0b2149b84f9587caf04f62deb567608f380078cccc1fdfc0dcf83674f7,https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/KML/2025/08/hms_smoke20250810.kml
+daily_aqi_by_county_2023.zip,2026-12-30T18:20:56.579153+00:00,2320c7ac34e8bcbdc8ed5c175ae462aa0e9f9551473962af0922c27afe2d37a5,https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2023.zip
+daily_aqi_by_county_2024.zip,2026-12-30T18:20:55.915143+00:00,4a3dfac4ec0880dd794b139fd7b8ab142b38b9cde0346e708aad37f9cc95dbdc,https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2024.zip
+daily_aqi_by_county_2025.zip,2026-12-30T18:20:56.291149+00:00,d638020444292b4095ccdcc7c56eed92c09f9b88dcae425677996e5966b25b37,https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2025.zip
+CSV_Plant1_3_Monthly_2026_02_01_051809.csv,2026-12-30T18:22:39.632686+00:00,f1fba2b6b48325f588ab52cbbf77c4e3b63d86b95630f603bd46b15d03eb1e8b,https://suncorcems.sensible-edp.com/Historical
+CSV_Plant2_Monthly_2026_02_01_041813.csv,2026-12-30T18:22:30.282145+00:00,7e28bc1a489abf438684854866c0306d6bd026e2b5f8effe39392bd85d4a7574,https://suncorcems.sensible-edp.com/Historical

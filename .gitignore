@@ -1,0 +1,14 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Renviron
+.env
+rsconnect/
+.venv/
+__pycache__/
+pipeline/raw/
+pipeline/portal/
+pipeline/.venv/
+*.log
+.DS_Store
