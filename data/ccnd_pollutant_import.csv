@@ -1,0 +1,8 @@
+"sheet","pollutant","unit","minimum","native_reports","valid_native","invalid_clocks","hour_bins","usable_hours"
+"CO","Carbon monoxide","ppm",9,155448,154633,0,12954,12876
+"NO2","Nitrogen dioxide","ppb",45,777240,755285,0,12954,12544
+"SO2","Sulfur dioxide","ppb",45,777240,747832,0,12954,12423
+"tVOC","Total VOCs","ppm",9,155448,154636,0,12954,12876
+"Toluene-1hr","Toluene","ppb",4,74789,71063,18,12670,11822
+"Ethylbenzene-1hr","Ethylbenzene","ppb",4,74789,71063,18,12670,11822
+"Xylenes-1hr","Xylenes","ppb",4,74789,71063,18,12670,11822

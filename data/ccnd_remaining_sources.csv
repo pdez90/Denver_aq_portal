@@ -1,0 +1,2 @@
+"file","retrieved_utc","sha256","url","sheets","method"
+"ccnd.xlsx","2026-12-30T18:22:11.250648+00:00","7e66d41cda9f0b95568fa6c832c23a34b9c5df232e5373d9a9f0b762f5329747","https://www.ccnd-air.com/lib/files/CCND%20Q1%202026%20Data.xlsx","CO; NO2; SO2; tVOC; Toluene-1hr; Ethylbenzene-1hr; Xylenes-1hr","Rolling-hour reports summarized by UTC hour bin; 45 reports for minute NO2/SO2, 9 for five-minute CO/tVOC, 4 for approximately ten-minute BTEX, all spanning >=30 min. Missing/negative/nonexistent clocks excluded; no interpolation. Existing PM2.5/H2S/benzene methods unchanged."

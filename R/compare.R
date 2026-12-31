@@ -1,17 +1,15 @@
 # A network update must settle before its dependent server-side selectize choice.
 set_comparison_site<-function(input,session,side,id){
- d<-series_catalog[match(id,series_catalog$id),];key<-paste0('cmp_',side);net_key<-paste0('cmp_net_',side)
- if(identical(input[[net_key]],d$network)){
-  updateSelectizeInput(session,key,choices=series_choices(series_catalog[series_catalog$network==d$network,]),selected=id,server=TRUE)
- }else{
-  session$userData[[paste0(key,'_pending')]]<-id
-  updateSelectInput(session,net_key,selected=d$network)
- }
+ d<-series_catalog[match(id,series_catalog$id),];key<-paste0('cmp_',side)
+ session$userData[[paste0(key,'_pending')]]<-id
+ updateSelectInput(session,paste0('cmp_net_',side),selected=d$network)
+ updateSelectInput(session,paste0('cmp_poll_',side),selected=paste(d$pollutant,d$unit,sep=' | '))
+ updateSelectizeInput(session,key,choices=series_choices(series_catalog[series_catalog$network==d$network&series_catalog$pollutant==d$pollutant&series_catalog$unit==d$unit,]),selected=id,server=FALSE)
 }
 compare_ui<-card(h3('Compare sites across networks'),
- p('Choose a network and site for each side of the comparison, then select your dates. To find a shared date range, select Use overlapping dates. Select Latest common 7 days to open the latest shared week. You can compare the same pollutant or explore whether different pollutants change together; different pollutants or units are shown on separate scales with an explanation. To explore a moving sensor, use Mobile routes and measurements in Explore.'),
- fluidRow(column(6,selectInput('cmp_net_a','First network',unique(series_catalog$network),'CCND'),selectizeInput('cmp_a','First site / measure',NULL)),
- column(6,selectInput('cmp_net_b','Second network',unique(series_catalog$network),'CCND'),selectizeInput('cmp_b','Second site / measure',NULL))),
+ p('Choose a network, pollutant and site for each side of the comparison, then select your dates. To find a shared date range, select Use overlapping dates. Select Latest common 7 days to open the latest shared week. You can compare the same pollutant or explore whether different pollutants change together; different pollutants or units are shown on separate scales with an explanation. For a moving sensor, choose Mobile comparisons above. Love My Air is included as PM2.5 AQI, with its original units.'),
+ fluidRow(column(6,selectInput('cmp_net_a','First network',unique(series_catalog$network),'CCND'),selectInput('cmp_poll_a','First pollutant and units',NULL),selectizeInput('cmp_a','First site',NULL)),
+ column(6,selectInput('cmp_net_b','Second network',unique(series_catalog$network),'CCND'),selectInput('cmp_poll_b','Second pollutant and units',NULL),selectizeInput('cmp_b','Second site',NULL))),
  fluidRow(column(6,dateRangeInput('cmp_dates','Custom comparison dates',start='2026-01-01',end='2026-03-31')),
  column(6,selectInput('cmp_interval','Time matching',c('Hourly UTC labels (hourly series only)'='hourly','Daily reporting dates'='daily')))),
  actionButton('cmp_suncor','CCND ↔ Suncor H₂S'), ' ',actionButton('cmp_overlap','Use overlapping dates'), ' ',actionButton('cmp_week','Latest common 7 days'),
@@ -26,14 +24,22 @@ register_compare<-function(input,output,session){
  for(side in c('a','b'))local({s<-side
   observeEvent(input[[paste0('cmp_net_',s)]],{
    d<-series_catalog[series_catalog$network==input[[paste0('cmp_net_',s)]],]
+   choices<-unique(paste(d$pollutant,d$unit,sep=' | '));old<-isolate(input[[paste0('cmp_poll_',s)]])
+   pending<-session$userData[[paste0('cmp_',s,'_pending')]];p<-d[d$id%in%pending,]
+   choice<-if(nrow(p))paste(p$pollutant[1],p$unit[1],sep=' | ') else if(length(old)&&old%in%choices)old else if('Hydrogen sulfide | ppb'%in%choices)'Hydrogen sulfide | ppb' else choices[1]
+   updateSelectInput(session,paste0('cmp_poll_',s),choices=choices,selected=choice)
+  })
+  observeEvent(list(input[[paste0('cmp_net_',s)]],input[[paste0('cmp_poll_',s)]]),{
+   req(input[[paste0('cmp_poll_',s)]])
+   d<-series_catalog[series_catalog$network==input[[paste0('cmp_net_',s)]]&paste(series_catalog$pollutant,series_catalog$unit,sep=' | ')==input[[paste0('cmp_poll_',s)]],];req(nrow(d)>0)
    old<-isolate(input[[paste0('cmp_',s)]]);default<-if(s=='a')'CM2' else 'CM6'
-   preferred<-d$id[d$station==default & d$pollutant=='Hydrogen sulfide']
+   preferred<-d$id[d$station==default]
    if(input[[paste0('cmp_net_',s)]]=='Love My Air')preferred<-d$id[d$station==if(s=='a')'Bruce Randolph M&H' else 'Swansea Elementary']
    pending_key<-paste0('cmp_',s,'_pending');pending<-session$userData[[pending_key]]
-   choice<-if(length(pending)&&pending %in% d$id)pending else if(length(old)&&old %in% d$id)old else if(length(preferred))preferred[1] else d$id[1]
-   session$userData[[pending_key]]<-NULL
-   updateSelectizeInput(session,paste0('cmp_',s),choices=series_choices(d),selected=choice,server=TRUE)
-  },ignoreNULL=TRUE)
+   choice<-if(length(pending)&&pending%in%d$id)pending else if(length(old)&&old%in%d$id)old else if(length(preferred))preferred[1] else d$id[1]
+   if(length(pending)&&pending%in%d$id)session$userData[[pending_key]]<-NULL
+   updateSelectizeInput(session,paste0('cmp_',s),choices=setNames(d$id,d$station),selected=choice,server=FALSE)
+  })
  })
  meta<-reactive({req(input$cmp_a %in% series_catalog$id,input$cmp_b %in% series_catalog$id);series_catalog[match(c(input$cmp_a,input$cmp_b),series_catalog$id),]})
  observeEvent(list(input$cmp_a,input$cmp_b),{d<-meta();if(any(d$interval=='daily'))updateSelectInput(session,'cmp_interval',selected='daily')})

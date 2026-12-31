@@ -14,6 +14,8 @@ for(g in c('h2s','pm')){
 d<-merge(readRDS('data/ccnd_benzene_hourly.rds'),loc,by='station')
 parts$ccnd_benzene<-data.frame(network='CCND',station=d$station,pollutant='Benzene',unit='ppb',time=d$time,date=d$date,value=d$value,lat=d$latitude,lon=d$longitude,interval='hourly',censored=0,records=d$records,
  method='Mean of rolling-hour benzene reports within clock hour [label,label+1h); >=4 valid reports spanning >=30 min',clock='America/Denver; UTC hour-bin start')
+d<-merge(readRDS('data/ccnd_remaining_hourly.rds'),loc,by='station')
+parts$ccnd_remaining<-data.frame(network='CCND',station=d$station,pollutant=d$pollutant,unit=d$unit,time=d$time,date=d$date,value=d$value,lat=d$latitude,lon=d$longitude,interval='hourly',censored=0,records=d$records,method=d$method,clock='America/Denver; UTC hour-bin start')
 d<-read_csv('lma_history')
 parts$lma<-data.frame(network='Love My Air',station=d$station,pollutant=d$pollutant,unit=d$unit,time=d$time_utc,date=substr(d$local_time,1,10),value=d$value,lat=d$lat,lon=d$lon,interval='hourly',censored=0,records=1,method=paste('Provider graph AQI',ifelse(is.na(d$nowcast_method),'method unspecified',d$nowcast_method)),clock='America/Denver')
 for(q in c('','_q1')){

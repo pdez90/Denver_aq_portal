@@ -3,15 +3,16 @@ portal_navigation<-function(...){
  panels<-list(...);names(panels)<-vapply(panels,function(p)p$attribs$title,character(1))
  body<-function(name)tagList(panels[[name]]$children)
  tabsetPanel(id='view',
-  tabPanel('Overview',overview_ui,findings_ui),
+  tabPanel('Overview',overview_ui,conditionalPanel("input.overview_network == 'CCND' || input.overview_network == 'Love My Air'",findings_ui)),
   tabPanel('Explore',archive_metrics,p(class='muted','Saved archive counts; fixed and fenceline locations may include colocated monitors.'),
    fluidRow(column(6,selectInput('explore_view',tags$span(class='sr-only','Explore the archive'),c('Map and selected site'='map','Mobile routes and measurements'='mobile','Stationary laboratory samples'='stationary'))),column(6,div(class='facility-links',actionButton('home_findings','See automatic findings'),actionButton('home_about','About and contact')))),
    conditionalPanel("input.explore_view == 'map'",div(class='home-map',body('Master map'))),
    conditionalPanel("input.explore_view == 'mobile'",body('CDPHE mobile')),
    conditionalPanel("input.explore_view == 'stationary'",body('CDPHE stationary'))),
-  tabPanel('Compare',p(class='section-intro','Choose All sites to overlay monitor time series and look for shared peaks. Two sites gives a detailed pairwise comparison. Ground vs NCAR model compares measurements with the model data currently available.'),radioButtons('compare_view','Comparison',c('All sites · time series and shared patterns'='network','Two sites'='sites','Ground vs NCAR model'='model'),selected='network',inline=TRUE),
+  tabPanel('Compare',p(class='section-intro','Choose All sites to overlay monitor time series and look for shared peaks. Two sites / pollutants lets you choose each network and pollutant separately. Mobile comparisons includes measurements collected together along a route, or a route and a fixed site. Ground vs NCAR model compares measurements with the model data currently available.'),radioButtons('compare_view','Comparison',c('All sites · time series and shared patterns'='network','Two sites / pollutants'='sites','Mobile comparisons'='mobile','Ground vs NCAR model'='model'),selected='network',inline=TRUE),
    conditionalPanel("input.compare_view == 'network'",network_ui),
    conditionalPanel("input.compare_view == 'sites'",compare_ui),
+   conditionalPanel("input.compare_view == 'mobile'",mobile_compare_ui),
    conditionalPanel("input.compare_view == 'model'",card(selectInput('model_network','Ground network',c('CCND','Love My Air','Facility fencelines','CDPHE stationary','CDPHE mobile')),
     conditionalPanel("input.model_network != 'CCND'",div(class='notice',textOutput('model_network_reason')))),
     conditionalPanel("input.model_network == 'CCND'",body('Ground vs model')))),
@@ -59,11 +60,11 @@ register_portal<-function(input,output,session){
   'Love My Air'='Love My Air is now available in site-to-site comparisons and high-reading screens as provider PM2.5 AQI history. The public history endpoint supplies AQI/NowCast, not PM2.5 mass concentration. The NCAR field is µg/m³, so a defensible model comparison requires the underlying concentration history and matching model dates/grid cells. We do not invert AQI into concentration.',
   'Facility fencelines'='Loaded fenceline compounds are benzene, H2S and HCN; the imported NCAR field is PM2.5. These are different pollutants. Choose Two sites above to compare CCND hydrogen sulfide with first-quarter fenceline hydrogen sulfide daily summaries.',
   'CDPHE stationary'='The loaded CDPHE samples measure air toxics in 2025. The imported NCAR field is PM2.5 for March 25–31, 2026. Pollutant and date coverage do not match.',
-  'CDPHE mobile'='The loaded mobile routes contain gases sampled in April–June 2026, not the PM2.5 field and dates currently imported from NCAR. A moving-sensor comparison also requires sampling the model along its route.', 'Choose a ground network.')})
+  'CDPHE mobile'='The loaded mobile routes contain gases sampled in January–June 2026, not the PM2.5 field currently imported from NCAR. A moving-sensor comparison also requires sampling the model along its route.', 'Choose a ground network.')})
  output$portal_coverage<-renderTable({
   d<-do.call(rbind,lapply(split(observations,observations$network),function(x)data.frame(Network=x$network[1],First=min(x$date),Last=max(x$date),Sites=length(unique(x$station)),Loaded_measurements=paste(unique(x$pollutant),collapse=', '))))
   # Keep the full parameter inventory in downloads; avoid a wall of chemical names here.
   d$Loaded_measurements[nchar(d$Loaded_measurements)>150]<-'Multiple laboratory analytes; see stationary sample details and downloads'
-  rbind(d,data.frame(Network=c('CDPHE mobile','Cherokee CEMS','NCAR PM2.5'),First=c('2026-04-01','2025-01-01',as.character(ncar_start)),Last=c('2026-06-09','2025-12-31',as.character(ncar_end)),Sites=c(NA,1,1),Loaded_measurements=c('Route-based gas measurements','Unit 4, 5 and 6 stack SO2, NOx and CO2 mass','Surface dry PM2.5; one 12 km cell')))
+  rbind(d,data.frame(Network=c('CDPHE mobile','Cherokee CEMS','NCAR PM2.5'),First=c(min(mobile_data$date),'2025-01-01',as.character(ncar_start)),Last=c(max(mobile_data$date),'2025-12-31',as.character(ncar_end)),Sites=c(NA,1,1),Loaded_measurements=c('Route-based gas measurements','Unit 4, 5 and 6 stack SO2, NOx and CO2 mass','Surface dry PM2.5; one 12 km cell')))
  },na='Routes',digits=0)
 }

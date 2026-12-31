@@ -456,6 +456,33 @@
         "Built": "R 4.5.0; ; 2025-04-01 06:35:29 UTC; unix"
       }
     },
+    "data.table": {
+      "Source": "CRAN",
+      "Repository": "https://cloud.r-project.org",
+      "description": {
+        "Package": "data.table",
+        "Version": "1.18.2.1",
+        "Title": "Extension of `data.frame`",
+        "Depends": "R (>= 3.4.0)",
+        "Imports": "methods",
+        "Suggests": "bit64 (>= 4.0.0), bit (>= 4.0.4), R.utils (>= 2.13.0), xts,\nzoo (>= 1.8-1), yaml, knitr, markdown",
+        "Description": "Fast aggregation of large data (e.g. 100GB in RAM), fast ordered joins, fast add/modify/delete of columns by group using no copies at all, list columns, friendly and fast character-separated-value read/write. Offers a natural and flexible syntax, for faster development.",
+        "License": "MPL-2.0 | file LICENSE",
+        "URL": "https://r-datatable.com, https://Rdatatable.gitlab.io/data.table,\nhttps://github.com/Rdatatable/data.table",
+        "BugReports": "https://github.com/Rdatatable/data.table/issues",
+        "VignetteBuilder": "knitr",
+        "Encoding": "UTF-8",
+        "ByteCompile": "TRUE",
+        "Authors@R": "c(\n  person(\"Tyson\",\"Barrett\",        role=c(\"aut\",\"cre\"), email=\"t.barrett88@gmail.com\", comment = c(ORCID=\"0000-0002-2137-1391\")),\n  person(\"Matt\",\"Dowle\",           role=\"aut\",          email=\"mattjdowle@gmail.com\"),\n  person(\"Arun\",\"Srinivasan\",      role=\"aut\",          email=\"asrini@pm.me\"),\n  person(\"Jan\",\"Gorecki\",          role=\"aut\",          email=\"j.gorecki@wit.edu.pl\"),\n  person(\"Michael\",\"Chirico\",      role=\"aut\",          email=\"michaelchirico4@gmail.com\", comment = c(ORCID=\"0000-0003-0787-087X\")),\n  person(\"Toby\",\"Hocking\",         role=\"aut\",          email=\"toby.hocking@r-project.org\", comment = c(ORCID=\"0000-0002-3146-0865\")),\n  person(\"Benjamin\",\"Schwendinger\",role=\"aut\", comment = c(ORCID=\"0000-0003-3315-8114\")),\n  person(\"Ivan\", \"Krylov\",         role=\"aut\",          email=\"ikrylov@disroot.org\",   comment = c(ORCID=\"0000-0002-0172-3812\")),\n  person(\"Pasha\",\"Stetsenko\",      role=\"ctb\"),\n  person(\"Tom\",\"Short\",            role=\"ctb\"),\n  person(\"Steve\",\"Lianoglou\",      role=\"ctb\"),\n  person(\"Eduard\",\"Antonyan\",      role=\"ctb\"),\n  person(\"Markus\",\"Bonsch\",        role=\"ctb\"),\n  person(\"Hugh\",\"Parsonage\",       role=\"ctb\"),\n  person(\"Scott\",\"Ritchie\",        role=\"ctb\"),\n  person(\"Kun\",\"Ren\",              role=\"ctb\"),\n  person(\"Xianying\",\"Tan\",         role=\"ctb\"),\n  person(\"Rick\",\"Saporta\",         role=\"ctb\"),\n  person(\"Otto\",\"Seiskari\",        role=\"ctb\"),\n  person(\"Xianghui\",\"Dong\",        role=\"ctb\"),\n  person(\"Michel\",\"Lang\",          role=\"ctb\"),\n  person(\"Watal\",\"Iwasaki\",        role=\"ctb\"),\n  person(\"Seth\",\"Wenchel\",         role=\"ctb\"),\n  person(\"Karl\",\"Broman\",          role=\"ctb\"),\n  person(\"Tobias\",\"Schmidt\",       role=\"ctb\"),\n  person(\"David\",\"Arenburg\",       role=\"ctb\"),\n  person(\"Ethan\",\"Smith\",          role=\"ctb\"),\n  person(\"Francois\",\"Cocquemas\",   role=\"ctb\"),\n  person(\"Matthieu\",\"Gomez\",       role=\"ctb\"),\n  person(\"Philippe\",\"Chataignon\",  role=\"ctb\"),\n  person(\"Nello\",\"Blaser\",         role=\"ctb\"),\n  person(\"Dmitry\",\"Selivanov\",     role=\"ctb\"),\n  person(\"Andrey\",\"Riabushenko\",   role=\"ctb\"),\n  person(\"Cheng\",\"Lee\",            role=\"ctb\"),\n  person(\"Declan\",\"Groves\",        role=\"ctb\"),\n  person(\"Daniel\",\"Possenriede\",   role=\"ctb\"),\n  person(\"Felipe\",\"Parages\",       role=\"ctb\"),\n  person(\"Denes\",\"Toth\",           role=\"ctb\"),\n  person(\"Mus\",\"Yaramaz-David\",    role=\"ctb\"),\n  person(\"Ayappan\",\"Perumal\",      role=\"ctb\"),\n  person(\"James\",\"Sams\",           role=\"ctb\"),\n  person(\"Martin\",\"Morgan\",        role=\"ctb\"),\n  person(\"Michael\",\"Quinn\",        role=\"ctb\"),\n  person(given=\"@javrucebo\",       role=\"ctb\", comment=\"GitHub user\"),\n  person(\"Marc\",\"Halperin\",        role=\"ctb\"),\n  person(\"Roy\",\"Storey\",           role=\"ctb\"),\n  person(\"Manish\",\"Saraswat\",      role=\"ctb\"),\n  person(\"Morgan\",\"Jacob\",         role=\"ctb\"),\n  person(\"Michael\",\"Schubmehl\",    role=\"ctb\"),\n  person(\"Davis\",\"Vaughan\",        role=\"ctb\"),\n  person(\"Leonardo\",\"Silvestri\",   role=\"ctb\"),\n  person(\"Jim\",\"Hester\",           role=\"ctb\"),\n  person(\"Anthony\",\"Damico\",       role=\"ctb\"),\n  person(\"Sebastian\",\"Freundt\",    role=\"ctb\"),\n  person(\"David\",\"Simons\",         role=\"ctb\"),\n  person(\"Elliott\",\"Sales de Andrade\", role=\"ctb\"),\n  person(\"Cole\",\"Miller\",          role=\"ctb\"),\n  person(\"Jens Peder\",\"Meldgaard\", role=\"ctb\"),\n  person(\"Vaclav\",\"Tlapak\",        role=\"ctb\"),\n  person(\"Kevin\",\"Ushey\",          role=\"ctb\"),\n  person(\"Dirk\",\"Eddelbuettel\",    role=\"ctb\"),\n  person(\"Tony\",\"Fischetti\",       role=\"ctb\"),\n  person(\"Ofek\",\"Shilon\",          role=\"ctb\"),\n  person(\"Vadim\",\"Khotilovich\",    role=\"ctb\"),\n  person(\"Hadley\",\"Wickham\",       role=\"ctb\"),\n  person(\"Bennet\",\"Becker\",        role=\"ctb\"),\n  person(\"Kyle\",\"Haynes\",          role=\"ctb\"),\n  person(\"Boniface Christian\",\"Kamgang\", role=\"ctb\"),\n  person(\"Olivier\",\"Delmarcell\",   role=\"ctb\"),\n  person(\"Josh\",\"O'Brien\",         role=\"ctb\"),\n  person(\"Dereck\",\"de Mezquita\",   role=\"ctb\"),\n  person(\"Michael\",\"Czekanski\",    role=\"ctb\"),\n  person(\"Dmitry\", \"Shemetov\",     role=\"ctb\"),\n  person(\"Nitish\", \"Jha\",          role=\"ctb\"),\n  person(\"Joshua\", \"Wu\",           role=\"ctb\"),\n  person(\"Iago\", \"Giné-Vázquez\",   role=\"ctb\"),\n  person(\"Anirban\", \"Chetia\",      role=\"ctb\"),\n  person(\"Doris\", \"Amoakohene\",    role=\"ctb\"),\n  person(\"Angel\", \"Feliz\",         role=\"ctb\"),\n  person(\"Michael\",\"Young\",        role=\"ctb\"),\n  person(\"Mark\", \"Seeto\",          role=\"ctb\"),\n  person(\"Philippe\", \"Grosjean\",   role=\"ctb\"),\n  person(\"Vincent\", \"Runge\",       role=\"ctb\"),\n  person(\"Christian\", \"Wia\",       role=\"ctb\"),\n  person(\"Elise\", \"Maigné\",        role=\"ctb\"),\n  person(\"Vincent\", \"Rocher\",      role=\"ctb\"),\n  person(\"Vijay\", \"Lulla\",         role=\"ctb\"),\n  person(\"Aljaž\", \"Sluga\",         role=\"ctb\"),\n  person(\"Bill\", \"Evans\",          role=\"ctb\"),\n  person(\"Reino\", \"Bruner\",        role=\"ctb\"),\n  person(given=\"@badasahog\",       role=\"ctb\", comment=\"GitHub user\"),\n  person(\"Vinit\", \"Thakur\",        role=\"ctb\"),\n  person(\"Mukul\", \"Kumar\",         role=\"ctb\"),\n  person(\"Ildikó\", \"Czeller\",      role=\"ctb\"),\n  person(\"Manmita\", \"Das\",         role=\"ctb\")\n  )",
+        "NeedsCompilation": "yes",
+        "Packaged": "2026-01-25 04:12:25 UTC; tysonbarrett",
+        "Author": "Tyson Barrett [aut, cre] (ORCID:\n    <https://orcid.org/0000-0002-2137-1391>),\n  Matt Dowle [aut],\n  Arun Srinivasan [aut],\n  Jan Gorecki [aut],\n  Michael Chirico [aut] (ORCID: <https://orcid.org/0000-0003-0787-087X>),\n  Toby Hocking [aut] (ORCID: <https://orcid.org/0000-0002-3146-0865>),\n  Benjamin Schwendinger [aut] (ORCID:\n    <https://orcid.org/0000-0003-3315-8114>),\n  Ivan Krylov [aut] (ORCID: <https://orcid.org/0000-0002-0172-3812>),\n  Pasha Stetsenko [ctb],\n  Tom Short [ctb],\n  Steve Lianoglou [ctb],\n  Eduard Antonyan [ctb],\n  Markus Bonsch [ctb],\n  Hugh Parsonage [ctb],\n  Scott Ritchie [ctb],\n  Kun Ren [ctb],\n  Xianying Tan [ctb],\n  Rick Saporta [ctb],\n  Otto Seiskari [ctb],\n  Xianghui Dong [ctb],\n  Michel Lang [ctb],\n  Watal Iwasaki [ctb],\n  Seth Wenchel [ctb],\n  Karl Broman [ctb],\n  Tobias Schmidt [ctb],\n  David Arenburg [ctb],\n  Ethan Smith [ctb],\n  Francois Cocquemas [ctb],\n  Matthieu Gomez [ctb],\n  Philippe Chataignon [ctb],\n  Nello Blaser [ctb],\n  Dmitry Selivanov [ctb],\n  Andrey Riabushenko [ctb],\n  Cheng Lee [ctb],\n  Declan Groves [ctb],\n  Daniel Possenriede [ctb],\n  Felipe Parages [ctb],\n  Denes Toth [ctb],\n  Mus Yaramaz-David [ctb],\n  Ayappan Perumal [ctb],\n  James Sams [ctb],\n  Martin Morgan [ctb],\n  Michael Quinn [ctb],\n  @javrucebo [ctb] (GitHub user),\n  Marc Halperin [ctb],\n  Roy Storey [ctb],\n  Manish Saraswat [ctb],\n  Morgan Jacob [ctb],\n  Michael Schubmehl [ctb],\n  Davis Vaughan [ctb],\n  Leonardo Silvestri [ctb],\n  Jim Hester [ctb],\n  Anthony Damico [ctb],\n  Sebastian Freundt [ctb],\n  David Simons [ctb],\n  Elliott Sales de Andrade [ctb],\n  Cole Miller [ctb],\n  Jens Peder Meldgaard [ctb],\n  Vaclav Tlapak [ctb],\n  Kevin Ushey [ctb],\n  Dirk Eddelbuettel [ctb],\n  Tony Fischetti [ctb],\n  Ofek Shilon [ctb],\n  Vadim Khotilovich [ctb],\n  Hadley Wickham [ctb],\n  Bennet Becker [ctb],\n  Kyle Haynes [ctb],\n  Boniface Christian Kamgang [ctb],\n  Olivier Delmarcell [ctb],\n  Josh O'Brien [ctb],\n  Dereck de Mezquita [ctb],\n  Michael Czekanski [ctb],\n  Dmitry Shemetov [ctb],\n  Nitish Jha [ctb],\n  Joshua Wu [ctb],\n  Iago Giné-Vázquez [ctb],\n  Anirban Chetia [ctb],\n  Doris Amoakohene [ctb],\n  Angel Feliz [ctb],\n  Michael Young [ctb],\n  Mark Seeto [ctb],\n  Philippe Grosjean [ctb],\n  Vincent Runge [ctb],\n  Christian Wia [ctb],\n  Elise Maigné [ctb],\n  Vincent Rocher [ctb],\n  Vijay Lulla [ctb],\n  Aljaž Sluga [ctb],\n  Bill Evans [ctb],\n  Reino Bruner [ctb],\n  @badasahog [ctb] (GitHub user),\n  Vinit Thakur [ctb],\n  Mukul Kumar [ctb],\n  Ildikó Czeller [ctb],\n  Manmita Das [ctb]",
+        "Maintainer": "Tyson Barrett <t.barrett88@gmail.com>",
+        "Repository": "CRAN",
+        "Date/Publication": "2026-01-27 11:40:15 UTC",
+        "Built": "R 4.5.0; aarch64-apple-darwin20; 2026-10-11 04:12:10 UTC; unix"
+      }
+    },
     "digest": {
       "Source": "CRAN",
       "Repository": "https://cloud.r-project.org",
@@ -1881,7 +1908,7 @@
   },
   "files": {
     "app.R": {
-      "checksum": "ce1061c93bd9c52da07d81280b4ee3f8"
+      "checksum": "639f3f950163c0f5528b0dd6a41cf2c2"
     },
     "data/benzene.csv": {
       "checksum": "043fd7f4f119f0e55bc4c7510b601e66"
@@ -1895,8 +1922,35 @@
     "data/ccnd_benzene_sources.csv": {
       "checksum": "49f94393c29ceb64a7ed42c35d55b4b6"
     },
+    "data/ccnd_CO_native.rds": {
+      "checksum": "19e0f527564f63e7ddde1dd860094338"
+    },
+    "data/ccnd_Ethylbenzene_native.rds": {
+      "checksum": "c7bd4d87c907fed484026468357a1c99"
+    },
+    "data/ccnd_NO2_native.rds": {
+      "checksum": "4a293c1bce4f3df6b380adef5cbc6454"
+    },
+    "data/ccnd_pollutant_import.csv": {
+      "checksum": "2ba87743c4d501168cdc9b2ae64c48ce"
+    },
+    "data/ccnd_remaining_hourly.rds": {
+      "checksum": "6b416bbf3a73eec58a18178f022374a3"
+    },
+    "data/ccnd_remaining_sources.csv": {
+      "checksum": "b69f6894485234aec02ebf102b6133be"
+    },
+    "data/ccnd_SO2_native.rds": {
+      "checksum": "17579980076b46b16f543b55e5649769"
+    },
     "data/ccnd_stations.csv": {
       "checksum": "b87670c77df60afb61b868e227991483"
+    },
+    "data/ccnd_Toluene_native.rds": {
+      "checksum": "293b994e5b31d9634af670f38927c44f"
+    },
+    "data/ccnd_tVOC_native.rds": {
+      "checksum": "48b320905b08ee508d5afffc6aadfee5"
     },
     "data/ccnd_wind_sources.csv": {
       "checksum": "67732de97245a365a5e53f33cb4f72d9"
@@ -1904,20 +1958,23 @@
     "data/ccnd_wind.rds": {
       "checksum": "7010d44b4a67f8f1e067399932be450c"
     },
+    "data/ccnd_Xylenes_native.rds": {
+      "checksum": "d151144bbe5387c8359c9ceee1e42ce7"
+    },
     "data/cdphe_catalog.csv": {
-      "checksum": "dddce367d6fac6f825acde7e63a8062c"
+      "checksum": "51906c8868c4bb9ae67a813bb5e67ec0"
     },
     "data/cdphe_flags.csv": {
-      "checksum": "100d52f4a461355f2ee91e9d98bb0dd2"
+      "checksum": "ae797c06b825962b2e983ebea6813e30"
     },
     "data/cdphe_mobile_mdl.csv": {
-      "checksum": "b56fceb8ad378ad4fe18a795646c1825"
+      "checksum": "bc9938c19b06c1c48934a42a2632ce84"
     },
     "data/cdphe_mobile.rds": {
-      "checksum": "b8fdfe97f83f4ae8754130d03efc793f"
+      "checksum": "17519a9ea3b0199cf0bc438fb8fc5fb1"
     },
     "data/cdphe_sources.csv": {
-      "checksum": "6406253817e78aad7e92213d190f7645"
+      "checksum": "d5aa4e6950a7b8bb21491c5dd58fb32b"
     },
     "data/cdphe_stationary.rds": {
       "checksum": "f40f12fe026888159f26a8d2fa0578c9"
@@ -1989,7 +2046,7 @@
       "checksum": "c874a6e86048f94e6a2738f19d9db5ef"
     },
     "data/master_daily.rds": {
-      "checksum": "77f308509f54c3cae8566324144f0ede"
+      "checksum": "3954cf90323a416da229fa397dee47d2"
     },
     "data/ncar_cell_outline.csv": {
       "checksum": "9d2d8d93165226c23530e0e74f171b9b"
@@ -2007,7 +2064,7 @@
       "checksum": "1778334a0765ef10f1723ae0246d2c2f"
     },
     "data/observations.rds": {
-      "checksum": "f795618223a6a255f8001e98fda7d010"
+      "checksum": "86aed5f4b829365e55ea677dd26dbe41"
     },
     "data/pm.csv": {
       "checksum": "dff7df1c1251fa8a7431af97ef79c697"
@@ -2046,10 +2103,10 @@
       "checksum": "b3b775548810e1f65c90333c8b02145c"
     },
     "R/cdphe.R": {
-      "checksum": "1b512b502c04378f6072082853401946"
+      "checksum": "7e7afb0bb3d447abdcf3b057ab8e35dd"
     },
     "R/compare.R": {
-      "checksum": "b0ee17cd459c5c0276bed9857ef9ecad"
+      "checksum": "adea0d003b4a641aa6745bf5b90dd831"
     },
     "R/correlation.R": {
       "checksum": "6b6fb094ea6f499c7f6a8c7aedc456b2"
@@ -2070,13 +2127,16 @@
       "checksum": "197c94c90a53b897d3d05148be93c2dc"
     },
     "R/findings.R": {
-      "checksum": "e8e5a4d023b236a9f52d9a4e9a37f328"
+      "checksum": "7efcc00fcfaadb2d26329aedcdeda51f"
     },
     "R/health.R": {
       "checksum": "1f802b799257063e54101bf62bd524d6"
     },
     "R/master.R": {
       "checksum": "5fbe5489ecc81b80aa338475e883098f"
+    },
+    "R/mobile_compare.R": {
+      "checksum": "15ae542f4240ae310437ff18798ab3f9"
     },
     "R/model_comparison.R": {
       "checksum": "f116be4ec9c22f2a65072682e0bd9317"
@@ -2085,13 +2145,13 @@
       "checksum": "19533e424d3ab54f03eccc32f011ffab"
     },
     "R/network_compare.R": {
-      "checksum": "1ff81cde94627bee69bca7be526e1795"
+      "checksum": "32d50de4bbc681458bac53833e368abe"
     },
     "R/overview.R": {
-      "checksum": "1cbc5785819a145f42c8db90eb523a9e"
+      "checksum": "4b21135dcf04fd28b9383828a0443b46"
     },
     "R/portal.R": {
-      "checksum": "b599491c5a66cd1ae20663357d05515d"
+      "checksum": "17bf67beaae9d34b4d215b94076451ce"
     },
     "R/regulations.R": {
       "checksum": "44b49dd136891e7a202c164bdd268fb8"

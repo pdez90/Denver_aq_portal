@@ -26,6 +26,10 @@ for(g in c("h2s","pm")){
 }
 d<-merge(readRDS('data/ccnd_benzene_native.rds'),loc,by='station')
 master$ccnd_benzene<-reduce(data.frame(network='CCND',location=d$station,lat=d$latitude,lon=d$longitude,date=substr(d$local_time,1,10),pollutant='Benzene',unit='ppb',value=d$value))
+for(name in c('CO','NO2','SO2','tVOC','Toluene','Ethylbenzene','Xylenes')){
+ d<-merge(readRDS(paste0('data/ccnd_',name,'_native.rds')),loc,by='station')
+ master[[paste0('ccnd_',name)]]<-reduce(data.frame(network='CCND',location=d$station,lat=d$latitude,lon=d$longitude,date=substr(d$local_time,1,10),pollutant=d$pollutant,unit=d$unit,value=d$value))
+}
 d<-readRDS("data/cdphe_stationary.rds")
 flags<-ifelse(is.na(d$qualifier_codes),"",d$qualifier_codes)
 value<-ifelse(d$qc_code==0 & flags=="",d$parameter_value,NA_real_)
@@ -34,7 +38,7 @@ master$stationary<-reduce(data.frame(network="CDPHE stationary",location=d$site,
 d<-readRDS("data/cdphe_mobile.rds")
 gps<-ifelse(is.na(d$GPS_flag),"",d$GPS_flag)
 flags_table<-read_data("cdphe_flags")
-null_codes<-c("QG","XG",flags_table$flag[flags_table$context=="Mobile" & flags_table$type=="Null Data Qualifier"])
+null_codes<-c("QG","XG","SX",flags_table$flag[flags_table$context=="Mobile" & flags_table$type=="Null Data Qualifier"])
 invalid<-grepl(paste0("(^|[, ])(",paste(null_codes,collapse="|"),")([, ]|$)"),gps)
 d<-d[!invalid & is.finite(d$Latitude)&is.finite(d$Longitude),]
 for(p in c("Benzene","Hydrogen_Sulfide","Hydrogen_Cyanide","Toluene","Xylene","Trimethylbenzene","Methane")){

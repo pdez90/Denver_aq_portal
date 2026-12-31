@@ -1,9 +1,9 @@
 # Descriptive common-signal analysis, not source apportionment.
-network_matrix<-function(ids,start,end,daily=FALSE){
+network_matrix<-function(ids,start,end,daily=FALSE,exclude_censored=TRUE){
  stopifnot(length(ids)>0,all(ids %in% series_catalog$id))
  meta<-series_catalog[match(ids,series_catalog$id),]
  stopifnot(length(unique(meta$pollutant))==1,length(unique(meta$unit))==1,daily||all(meta$interval=='hourly'))
- parts<-lapply(ids,function(id){d<-get_series(id,daily);d<-d[d$date>=as.character(start)&d$date<=as.character(end),];d$value[d$censored>0]<-NA_real_;d})
+ parts<-lapply(ids,function(id){d<-get_series(id,daily);d<-d[d$date>=as.character(start)&d$date<=as.character(end),];if(exclude_censored)d$value[d$censored>0]<-NA_real_;d})
  times<-sort(unique(unlist(lapply(parts,`[[`,'time'))));m<-matrix(NA_real_,length(times),length(ids),dimnames=list(times,ids))
  for(j in seq_along(ids)){d<-parts[[j]];m[match(d$time,times),j]<-d$value}
  list(time=times,values=m,meta=meta,daily=daily)

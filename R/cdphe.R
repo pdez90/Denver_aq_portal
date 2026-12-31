@@ -8,22 +8,22 @@ mobile_pollutants <- c("Benzene","Hydrogen_Sulfide","Hydrogen_Cyanide","Toluene"
 
 mobile_ui <- tabPanel("CDPHE mobile", card(
  h3("Mobile measurements around Commerce City facilities"),
- p("Choose a route, a monitoring date and a pollutant to follow measurements collected by CDPHE’s mobile laboratories. The map shows where the vehicle sampled, and the chart shows how readings changed along the trip. The archive contains 20 deployments across two routes in April–June 2026; it does not provide continuous neighborhood averages."),
+ p("Choose a route, a monitoring date and a pollutant to follow measurements collected by CDPHE’s mobile laboratories. The map shows where the vehicle sampled, and the chart shows how readings changed along the trip. The archive contains first- and second-quarter deployments across two routes in January–June 2026; it does not provide continuous neighborhood averages."),
  fluidRow(column(5,selectInput("mobile_route","Route",unique(mobile_data$route))),
   column(3,selectInput("mobile_date","Deployment date (source MST)",sort(unique(mobile_data$date[mobile_data$route==mobile_data$route[1]])))),
   column(4,selectInput("mobile_pollutant","Pollutant (ppbV)",setNames(mobile_pollutants,gsub("_"," ",mobile_pollutants))))),
  checkboxInput("mobile_md","Include values flagged below the method detection limit (MD)",FALSE),
  div(class="notice","Maps show recorded GPS positions. Instrument inlet delays are not corrected in the source packets. Questionable or invalid GPS is excluded from the map; flagged wind is not used for attribution. No facility is assigned responsibility for a measurement."),
  fluidRow(column(6,leafletOutput("mobile_map",height="370px")),column(6,plotOutput("mobile_plot",height="370px"))),
- textOutput("mobile_coverage"),
+ textOutput("mobile_coverage"),uiOutput("mobile_method_note"),
  tags$details(tags$summary("Repeat sampling and time-of-day coverage for this route"),p("This table uses the selected pollutant and screening options across every loaded date on the selected route. A repeat means the same rounded approximately 100 m cell was sampled on at least two different dates. Multiple passes on one date are not counted as separate visits. Observed hour bins use the source’s fixed MST clock, not summer civil time."),tableOutput("mobile_repeat_coverage")),
  h3("Highest retained observations"),tableOutput("mobile_peaks"),
  downloadButton("mobile_export","Download deployment with all source flags"),
  tags$details(tags$summary("Methods, detection limits and source files"),
- p("The plot keeps finite unflagged pollutant values by default; the optional MD setting also retains MD-only values without substitution. Other pollutant flags are excluded from plots but preserved in downloads. The map additionally excludes QG, XG and null-data GPS flags. Map display uses at most 3,000 evenly spaced retained observations; the table and CSV use the full deployment."),
+ p("The plot keeps finite unflagged pollutant values by default; the optional MD setting also retains MD-only values without substitution. Other pollutant flags are excluded from plots but preserved in downloads. The map additionally excludes QG, XG and null-data GPS flags. Non-ambient headquarters positions (GPS flag SX) are excluded. Map display uses at most 3,000 evenly spaced retained observations; the table and CSV use the full deployment."),
  p("Times retain the provider's explicit UTC−07:00 offset (fixed MST), including summer. UTC is provided in downloads. The map and plot are exploratory and do not establish exposure or a source."),
  tableOutput("mobile_limits"),
- tags$a(href=cdphe_sources$url[grepl("read me",cdphe_sources$file)],"CDPHE Q2 2026 methods and instrument changes"))))
+ tagList(lapply(which(grepl("read me",cdphe_sources$file)),function(i)tags$p(tags$a(href=cdphe_sources$url[i],cdphe_sources$file[i])))))))
 
 stationary_ui <- tabPanel("CDPHE stationary",card(
  h3("Fixed-site air toxics • 2025"),
@@ -51,7 +51,7 @@ mobile_screen <- function(d,pollutant,include_md=FALSE) {
 }
 mobile_positions<-function(d){
  gps<-ifelse(is.na(d$GPS_flag),'',d$GPS_flag)
- null_codes<-c('QG','XG',cdphe_flags$flag[cdphe_flags$context=='Mobile'&cdphe_flags$type=='Null Data Qualifier'])
+ null_codes<-c('QG','XG','SX',cdphe_flags$flag[cdphe_flags$context=='Mobile'&cdphe_flags$type=='Null Data Qualifier'])
  invalid<-grepl(paste0('(^|[, ])(',paste(null_codes,collapse='|'),')([, ]|$)'),gps)
  d[!invalid&is.finite(d$Latitude)&is.finite(d$Longitude),,drop=FALSE]
 }
@@ -71,11 +71,11 @@ register_cdphe <- function(input,output,session) {
   req(input$mobile_route,input$mobile_date,input$mobile_pollutant %in% mobile_pollutants)
   mobile_data[mobile_data$route==input$mobile_route & mobile_data$date==input$mobile_date,,drop=FALSE]
  })
- mobile_selected <- reactive(mobile_screen(mobile_day(),input$mobile_pollutant,isTRUE(input$mobile_md)))
+ mobile_selected <- reactive(mobile_positions(mobile_screen(mobile_day(),input$mobile_pollutant,isTRUE(input$mobile_md))))
  output$mobile_map <- renderLeaflet({
   d <- mobile_selected()
   gps <- ifelse(is.na(d$GPS_flag),"",d$GPS_flag)
-  null_codes <- c("QG", "XG",cdphe_flags$flag[cdphe_flags$context=="Mobile" & cdphe_flags$type=="Null Data Qualifier"])
+  null_codes <- c("QG", "XG", "SX",cdphe_flags$flag[cdphe_flags$context=="Mobile" & cdphe_flags$type=="Null Data Qualifier"])
   invalid <- grepl(paste0("(^|[, ])(",paste(null_codes,collapse="|"),")([, ]|$)"),gps)
   d <- d[!invalid & is.finite(d$Latitude) & is.finite(d$Longitude),,drop=FALSE]
   map <- leaflet(options=leafletOptions(preferCanvas=TRUE)) |>
@@ -101,7 +101,8 @@ register_cdphe <- function(input,output,session) {
   d[,c("Local_Time_MST","asset","value","pollutant_flag","GPS_flag")]
  },digits=3)
  output$mobile_repeat_coverage<-renderTable({req(input$mobile_route,input$mobile_pollutant);d<-mobile_data[mobile_data$route==input$mobile_route,];mobile_repeat_summary(mobile_screen(d,input$mobile_pollutant,isTRUE(input$mobile_md)))},digits=0)
- output$mobile_limits <- renderTable(mobile_mdl)
+ output$mobile_limits <- renderTable({req(input$mobile_date);q<-paste(substr(input$mobile_date,1,4),paste0('Q',ceiling(as.integer(substr(input$mobile_date,6,7))/3)));mobile_mdl[mobile_mdl$quarter==q,]})
+ output$mobile_method_note<-renderUI({d<-mobile_day();if(input$mobile_pollutant=='Hydrogen_Cyanide'&&any(d$asset=='EMU'&d$date<'2026-04-01'))div(class='notice','CDPHE reports that Q1 2026 EMU hydrogen cyanide likely overestimates ambient concentrations by 24–44%. Values are retained as reported; see the Q1 methods note below.')})
  output$mobile_export <- downloadHandler(function()paste0("CDPHE_mobile_",input$mobile_date,".csv"),function(file)write.csv(mobile_day(),file,row.names=FALSE,na=""))
  tox_base <- reactive({req(input$tox_site,input$tox_family);stationary_data[stationary_data$site==input$tox_site & stationary_data$family==input$tox_family,,drop=FALSE]})
  observeEvent(list(input$tox_site,input$tox_family),{

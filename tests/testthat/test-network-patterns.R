@@ -51,7 +51,7 @@ testthat::test_that('new comparison and event views render real archives',{
 testthat::test_that('Suncor shortcut survives the dependent network selector update',{
  shiny::testServer(e$server,{
   sent<-list();session$sendInputMessage<-function(inputId,message){sent[[inputId]]<<-message}
-  session$setInputs(cmp_net_a='CCND',cmp_net_b='CCND')
+  session$setInputs(cmp_net_a='CCND',cmp_net_b='CCND',cmp_poll_a='Hydrogen sulfide | ppb',cmp_poll_b='Hydrogen sulfide | ppb')
   session$setInputs(cmp_suncor=1)
   pending<-session$userData$cmp_b_pending
   testthat::expect_match(pending,'Suncor D2.*Hydrogen sulfide')
